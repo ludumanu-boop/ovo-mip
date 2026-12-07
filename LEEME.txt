@@ -1,0 +1,28 @@
+OVO-MIP - app instalable (PWA)
+
+CONTENIDO
+  index.html, manifest.json, service-worker.js, íconos (icon-*.png, apple-touch-icon.png)
+
+PUBLICAR (necesita HTTPS; elija una opción, todas tienen plan gratuito)
+  1) Netlify Drop: entre a app.netlify.com/drop y arrastre la carpeta descomprimida.
+  2) Cloudflare Pages: cree un proyecto con "Subida directa" y suba la carpeta.
+  3) GitHub Pages: suba los archivos a un repositorio y active Pages.
+
+INSTALAR EN EL TELEFONO
+  Android (Chrome): abra la dirección publicada, menú de tres puntos > "Instalar aplicación".
+  iPhone (Safari): abra la dirección, Compartir > "Agregar a pantalla de inicio".
+
+USO SIN CONEXION
+  La primera vez necesita internet: guarda las librerías en el teléfono.
+  Después abre sin conexión.
+
+PROBAR EN SU COMPUTADORA
+  Dentro de la carpeta: python3 -m http.server 8080  y abra http://localhost:8080
+
+DATOS
+  Los registros se guardan en el navegador de cada dispositivo (localStorage).
+  No se comparten entre teléfonos ni con la versión dentro de Claude.
+
+ACTUALIZAR
+  Al cambiar archivos, cambie CACHE ("ovo-mip-v1") en service-worker.js por una versión nueva
+  para que los teléfonos descarguen la actualización.
