@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f1f1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="OVO-MIP">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+html { color-scheme: light; background: #ffffff; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; font-size: 14px; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<title>OVO-MIP</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+/* Tema único: fondo blanco, paneles blancos con borde gris, títulos en amarillo oscuro y barra lateral gris con letras amarillas. Layout: barra lateral fija en escritorio, navegación inferior en teléfono; contenido en una columna fluida */
+:root {
+  --bg: #ffffff; --inp: #ffffff; --page-ink: #222222; --page-muted: #666666;
+  --surface: #ffffff; --surface2: #f2f2f2; --ink: #222222; --muted: #666666; --line: #b9b9b9;
+  --accent: #ffd21f; --accent-ink: #1c1c1c; --accent-soft: #fff2b8; --gold: #9a7400;
+  --ok: #18683a; --ok-soft: #dff2e6; --warn: #7a5600; --warn-soft: #fbefc2; --crit: #b3261e; --crit-soft: #fbe0de;
+  --f-ok: #2f9d5c; --f-warn: #e0a800; --f-crit: #d13a30; --f-mute: #9a9a9a;
+  --c1: #f2b800; --c2: #9a9a9a; --c2s: #555555;
+  --side: #1f1f1f; --side-ink: #ffd21f; --side-mute: #bfa02a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .06); color-scheme: light;
+}
+body { background: var(--bg); color: var(--ink); font-family: Barlow, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 15px; line-height: 1.45; }
+button { font-family: inherit; cursor: pointer; }
+.mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+.h-display { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 600; letter-spacing: .01em; line-height: 1.1; color: var(--gold); }
+.side .h-display { color: var(--side-ink); }
+.muted { color: var(--muted); }
+.tabnum { font-variant-numeric: tabular-nums; }
+.boot { padding: 48px 24px; text-align: center; color: #555; font-family: system-ui, sans-serif; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* marca de agua: logo grande y tenue sobre el contenido, sin capturar toques */
+.wm { position: fixed; inset: 0; z-index: 5; pointer-events: none; background-repeat: no-repeat; background-position: center; background-size: auto min(62vh, 520px); opacity: .10; }
+@media (min-width: 768px) { .wm { left: 248px; } }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.shell { min-height: 100vh; display: flex; }
+.content { flex: 1; min-width: 0; }
+.page { padding-block: 16px 104px; max-width: 1280px; margin: 0 auto; }
+@media (min-width: 768px) { .page { padding-block: 28px 48px; } }
+
+/* barra lateral */
+.side { display: flex; position: sticky; top: 0; height: 100vh; width: 248px; flex: none; background: var(--side); color: var(--side-ink); padding: 20px 14px; flex-direction: column; gap: 22px; }
+@media (max-width: 767px) {
+  .side { overflow-y: auto; width: 112px; padding: 12px 6px; gap: 14px; padding-left: max(6px, env(safe-area-inset-left, 0px)); }
+  .brand { justify-content: center; padding: 0; }
+  .brand > div { display: none; }
+  .logo-img { height: 36px; }
+  .nav-btn { flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 9px 4px; font-size: 11.5px; line-height: 1.15; }
+  .side-foot p { display: none; }
+  .side-foot { padding: 0; }
+  .side-foot .btn { padding-inline: 4px; font-size: 11px; }
+  .mtop, .bnav { display: none !important; }
+  .page { padding-block: 16px 32px; }
+  .wm { left: 112px; }
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+.logo { width: 38px; height: 38px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.logo-img { height: 42px; width: auto; flex: none; display: block; }
+.mtop .logo-img { height: 34px; }
+.side-sub { color: var(--side-mute); }
+.nav-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border-radius: 8px; border: 0; background: transparent; color: var(--side-ink); font-size: 15px; font-weight: 500; text-align: left; }
+.nav-btn:hover { background: rgba(255, 255, 255, .07); }
+.nav-btn.on { background: var(--accent); color: var(--accent-ink); }
+.nbadge { position: absolute; top: -7px; right: -10px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--f-crit); color: #fff; font-style: normal; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+.side-foot { margin-top: auto; font-size: 12.5px; color: var(--side-mute); display: grid; gap: 10px; padding: 0 6px; }
+.side-foot .btn-ghost { background: transparent; color: var(--side-ink); border-color: rgba(255, 255, 255, .25); }
+.mtop { display: none; align-items: center; gap: 10px; padding-block: 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.mtop .logo { width: 32px; height: 32px; }
+@media (min-width: 768px) { .mtop { display: none; } }
+
+/* navegación inferior */
+.bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.bnav-in { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding-block: 6px; }
+.bnav-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; border: 0; background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 600; border-radius: 8px; min-width: 0; }
+.bnav-btn.on { color: var(--gold); background: var(--accent-soft); }
+@media (min-width: 768px) { .bnav { display: none; } }
+
+/* encabezados y tarjetas */
+.pagehead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.pagehead h1 { font-size: 34px; color: var(--gold); }
+.pagehead p { font-size: 14px; color: var(--page-muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.card-head h2 { font-size: 20px; }
+.sub-h { font-size: 12px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.sep { border: 0; border-top: 1px solid var(--line); }
+.empty { padding: 22px 16px; text-align: center; color: var(--muted); }
+.kpi { text-align: left; padding: 14px 16px; display: grid; gap: 6px; color: inherit; font: inherit; width: 100%; }
+.kpi:hover { border-color: var(--accent); }
+.klabel { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.kpi-num { font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 46px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--gold); }
+.kunit { font-size: 15px; color: var(--muted); font-weight: 500; }
+.ksub { font-size: 13px; color: var(--muted); }
+.t-crit { color: var(--crit); } .t-warn { color: var(--warn); } .t-ok { color: var(--ok); }
+.kicon { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; }
+.kicon.ok, .aicon.ok { background: var(--ok-soft); color: var(--ok); }
+.kicon.warn, .aicon.warn { background: var(--warn-soft); color: var(--warn); }
+.kicon.crit, .aicon.crit { background: var(--crit-soft); color: var(--crit); }
+
+.alist { list-style: none; margin: 0; padding: 0; }
+.alist li + li { border-top: 1px solid var(--line); }
+.alist button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 0; background: transparent; text-align: left; color: inherit; font: inherit; }
+.alist button:hover { background: var(--surface2); }
+.aicon { width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.truncate-2 { overflow-wrap: anywhere; }
+
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: var(--surface2); color: var(--muted); }
+.badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.crit { background: var(--crit-soft); color: var(--crit); }
+
+.segbar { display: flex; height: 16px; border-radius: 8px; overflow: hidden; background: var(--surface2); gap: 2px; }
+.legend { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.legend b { color: var(--ink); margin-left: 2px; }
+.chart { width: 100%; height: auto; display: block; }
+.zrow { display: grid; grid-template-columns: minmax(110px, 170px) 1fr 40px 44px; gap: 10px; align-items: center; }
+.zname { font-size: 14px; }
+.zbar { height: 10px; border-radius: 5px; background: var(--surface2); overflow: hidden; }
+.zbar > div { height: 100%; border-radius: 5px; }
+
+/* botones y formularios */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 16px; border-radius: 8px; border: 1px solid transparent; font-weight: 600; font-size: 14.5px; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.btn-ghost:hover { background: var(--surface2); }
+.btn-lg { min-height: 50px; font-size: 16px; }
+.btn-sm { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+.icon-btn { width: 40px; height: 40px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+.icon-btn:hover { background: var(--surface2); }
+.field { display: grid; gap: 5px; min-width: 0; }
+.flabel { font-size: 13px; font-weight: 600; color: var(--ink); }
+.req { color: var(--crit); }
+.hint { font-size: 12.5px; color: var(--muted); }
+.inp { width: 100%; min-height: 44px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--inp); color: var(--ink); font: inherit; font-size: 15px; }
+textarea.inp { resize: vertical; }
+.inp:focus { border-color: var(--accent); }
+.qsearch { max-width: 200px; min-height: 36px; }
+.sevsel { width: auto; min-width: 200px; }
+.errtxt { color: var(--crit); background: var(--crit-soft); padding: 9px 12px; border-radius: 8px; font-size: 14px; display: flex; gap: 8px; align-items: flex-start; }
+.warntxt { color: var(--warn); background: var(--warn-soft); padding: 9px 12px; border-radius: 8px; font-size: 14px; display: flex; gap: 8px; align-items: flex-start; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; }
+.check input { width: 22px; height: 22px; margin-top: 1px; accent-color: var(--accent); flex: none; }
+
+.seg { display: inline-flex; background: var(--surface2); border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 3px; max-width: 100%; }
+.seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 14px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-weight: 600; font-size: 14px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.seg-big { display: grid; grid-template-columns: repeat(5, 1fr); }
+.seg-big button { min-height: 52px; font-size: 16px; }
+.seg-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); width: 100%; }
+.seg-wrap button { min-height: 46px; }
+.seg button.st-ok[aria-pressed="true"] { background: var(--ok-soft); color: var(--ok); }
+.seg button.st-warn[aria-pressed="true"] { background: var(--warn-soft); color: var(--warn); }
+.seg button.st-crit[aria-pressed="true"] { background: var(--crit-soft); color: var(--crit); }
+.seg button.st-mute[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.chip { min-height: 38px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 500; }
+.chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.stepper { display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; }
+.stepper button { min-height: 52px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+.stepper .inp { min-height: 52px; text-align: center; font-size: 22px; font-weight: 600; }
+.station-banner { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 10px; background: var(--accent-soft); color: var(--ink); }
+.trendbox { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface2); }
+.ncbox { display: grid; gap: 10px; padding: 14px; border-radius: 10px; background: var(--crit-soft); color: var(--ink); border: 1px solid var(--f-crit); }
+.ncbox b, .ncbox svg { color: var(--crit); }
+
+/* tablas y listas de datos */
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th { text-align: left; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; background: var(--surface2); }
+.tbl td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tbl tr.clickable { cursor: pointer; }
+.tbl tr.clickable:hover td, .tbl tr.sel td { background: var(--surface2); }
+.tbl tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.scroll-x { overflow-x: auto; max-width: 100%; }
+.dl { display: grid; gap: 10px; margin: 0; }
+.dl > div { display: grid; grid-template-columns: 130px 1fr; gap: 10px; align-items: start; }
+.dl dt { font-size: 12.5px; color: var(--muted); font-weight: 600; padding-top: 1px; }
+.dl dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.dl-compact { gap: 6px; font-size: 14px; }
+.mini-nc { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--f-crit); background: var(--crit-soft); color: var(--crit); font-size: 14px; }
+.plan { display: block; width: 100%; min-width: 760px; height: auto; }
+.plan-legend { display: grid; gap: 2px; padding: 8px 16px 14px; border-top: 1px solid var(--line); }
+.ficha summary { cursor: pointer; font-weight: 600; color: var(--gold); padding: 6px 0; }
+.todo { color: var(--warn); font-weight: 600; font-style: italic; }
+.ficha[open] summary { margin-bottom: 6px; }
+.nc-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 13.5px; color: var(--muted); }
+.nc-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+
+/* modal y aviso */
+.modal-back { position: fixed; inset: 0; z-index: 60; background: rgba(6, 14, 19, .6); display: flex; align-items: flex-end; justify-content: center; padding-top: env(safe-area-inset-top, 0px); }
+.modal { width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; background: var(--surface); color: var(--ink); border-radius: 14px 14px 0 0; border: 1px solid var(--line); }
+.modal.wide { max-width: 760px; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 10px 18px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.modal-head h2 { font-size: 22px; }
+.modal-body { padding: 16px 18px max(18px, env(safe-area-inset-bottom, 0px)); padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+@media (min-width: 768px) { .modal-back { align-items: center; padding: 24px; } .modal { border-radius: 14px; } }
+.toast { position: fixed; z-index: 70; left: 50%; transform: translateX(-50%); bottom: calc(82px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: calc(100vw - 32px); display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-radius: 10px; font-weight: 500; background: #2a2a2a; color: #ffd21f; box-shadow: 0 6px 24px rgba(0, 0, 0, .3); }
+.toast.warn { background: var(--f-warn); color: #231a00; }
+
+@media (min-width: 768px) { .toast { bottom: 24px; } }
+
+/* informe de auditoría */
+.doc { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px; display: grid; gap: 26px; }
+.doc-head { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--ink); padding-bottom: 14px; }
+.doc-head h2 { font-size: 34px; }
+.doc-meta { min-width: 260px; }
+.doc-meta > div { grid-template-columns: 80px 1fr; }
+.doc-h { font-family: "Barlow Condensed", sans-serif; font-size: 21px; font-weight: 600; margin-bottom: 10px; }
+.doc-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.doc-kpis > div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; }
+.doc-kpis b { font-family: "Barlow Condensed", sans-serif; font-size: 30px; line-height: 1.1; }
+.doc-kpis span { font-size: 12.5px; color: var(--muted); }
+.tbl-doc { font-size: 13px; }
+.tbl-doc td, .tbl-doc th { padding: 7px 10px; }
+.doc-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding-top: 30px; font-size: 13px; color: var(--muted); }
+.doc-sign span { display: block; border-top: 1px solid var(--ink); margin-bottom: 6px; }
+
+@media print {
+  .no-print, .side, .bnav, .mtop, .toast, .modal-back { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .page { padding: 0 !important; max-width: none; }
+  .doc { border: 0; padding: 0; }
+  .shell { display: block; }
+  .pagehead { display: none; }
+  section { break-inside: avoid; }
+}
+@media (prefers-reduced-motion: no-preference) { .btn, .nav-btn, .kpi { transition: background .15s, border-color .15s, filter .15s; } }
+</style>
+</head>
+<body>
+<div id="root"><div class="boot">Cargando OVO-MIP…</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>window.react = window.React;</script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://unpkg.com/lucide-react@0.263.1/dist/umd/lucide-react.min.js"></script>
+<script>
+/* ===================== LÓGICA Y DATOS ===================== */
+const pad = n => String(n).padStart(2, "0");
+const toISO = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const parseD = s => { const p = s.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2], 12); };
+const TODAY = toISO(new Date());
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return toISO(d); };
+const diffDays = (a, b) => Math.round((parseD(a) - parseD(b)) / 864e5);
+const fmt = s => { if (!s) return "—"; const p = s.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; };
+const fmtShort = s => { const p = s.split("-"); return p[2] + "/" + p[1]; };
+const addHours = (ds, ts, h) => {
+  const p = ds.split("-").map(Number), t = (ts || "00:00").split(":").map(Number);
+  const d = new Date(p[0], p[1] - 1, p[2], t[0], t[1]);
+  d.setHours(d.getHours() + Number(h || 0));
+  return { date: toISO(d), time: pad(d.getHours()) + ":" + pad(d.getMinutes()) };
+};
+
+const STATUS = {
+  ok: { label: "Sin novedad", tone: "ok", fill: "--f-ok" },
+  parcial: { label: "Consumo parcial", tone: "warn", fill: "--f-warn" },
+  captura: { label: "Captura", tone: "crit", fill: "--f-crit" },
+  danada: { label: "Dañada / Faltante", tone: "crit", fill: "--f-crit" },
+  nuevo: { label: "Sin inspección", tone: "mute", fill: "--f-mute" }
+};
+const statusLabel = (type, st) => (st === "parcial" && type && type !== "cebadera") ? "Captura baja" : STATUS[st].label;
+const NIVELES = ["Ninguna", "Baja", "Media", "Alta"];
+const NIVEL_TONE = ["ok", "ok", "warn", "crit"];
+
+const TYPES = {
+  cebadera: { label: "Cebadera", short: "CEB", icon: "Target", group: "roedores", unit: "% de consumo", freq: 7, umbral: null, plaga: "Roedores" },
+  uv: { label: "Trampa de luz UV", short: "UV", icon: "Zap", group: "insectos", unit: "capturas", freq: 7, umbral: 15, plaga: "Insectos voladores (moscas, mosquitos)" },
+  feromona: { label: "Trampa de feromonas", short: "FER", icon: "Bug", group: "insectos", unit: "capturas", freq: 14, umbral: 8, plaga: "Polilla de los granos (Plodia interpunctella)" },
+  mecanica: { label: "Trampa mecánica", short: "MEC", icon: "Wrench", group: "roedores", unit: "capturas", freq: 7, umbral: 1, plaga: "Roedores" }
+};
+
+const ZONES = [
+  { id: "perimetro", name: "Perímetro exterior", x: 20, y: 20, w: 960, h: 580, owner: "Diego Rinaldi (Mantenimiento)" },
+  { id: "almacen", name: "Almacén de materia prima", x: 70, y: 80, w: 260, h: 200, owner: "Marina Peralta (Logística)" },
+  { id: "produccion", name: "Producción", x: 350, y: 80, w: 330, h: 290, owner: "Sergio Quiroga (Producción)" },
+  { id: "empaque", name: "Empaque", x: 700, y: 80, w: 230, h: 200, owner: "Sergio Quiroga (Producción)" },
+  { id: "expedicion", name: "Expedición", x: 70, y: 300, w: 260, h: 210, owner: "Marina Peralta (Logística)" },
+  { id: "comedor", name: "Comedor y vestuarios", x: 700, y: 300, w: 230, h: 130, owner: "Carolina Bustos (Calidad)" }
+];
+const ZMAP = Object.fromEntries(ZONES.map(z => [z.id, z]));
+const TECHS = ["Manuel Ludueña", "Lucía Ferreyra", "Marcos Allende", "Pablo Gómez"];
+const RESPONSABLES = ["Carolina Bustos (Calidad)", "Diego Rinaldi (Mantenimiento)", "Sergio Quiroga (Producción)", "Marina Peralta (Logística)", "Pablo Gómez (ServiMIP Centro S.R.L.)"];
+const PLAGAS = ["Insectos", "Roedores", "Cucarachas", "Moscas", "Polilla de los granos (Plodia interpunctella)", "Gorgojos (Sitophilus spp.)", "Hormigas", "Mosquitos"];
+const METODOS = ["Reposición de cebo", "Aspersión", "Pulverización residual", "Termonebulización", "Aplicación de gel"];
+const ESTADOS = ["Abierta", "En proceso", "Cerrada"];
+const ESTADO_TONE = { "Abierta": "crit", "En proceso": "warn", "Cerrada": "ok" };
+const SEV = { critica: { label: "Crítica", tone: "crit" }, mayor: { label: "Mayor", tone: "warn" }, menor: { label: "Menor", tone: "mute" } };
+
+const STATION_DEFS = [
+  ["CEB-01", "cebadera", "perimetro", 45, 45, "Esquina noroeste, junto al cerco"],
+  ["CEB-02", "cebadera", "perimetro", 250, 42, "Muro norte, sector almacén"],
+  ["CEB-03", "cebadera", "perimetro", 500, 42, "Muro norte, sobre sala de máquinas"],
+  ["CEB-04", "cebadera", "perimetro", 750, 42, "Muro norte, sector empaque"],
+  ["CEB-05", "cebadera", "perimetro", 955, 45, "Esquina noreste, contenedores de residuos"],
+  ["CEB-06", "cebadera", "perimetro", 955, 330, "Cerco este, junto al comedor"],
+  ["CEB-07", "cebadera", "perimetro", 955, 570, "Esquina sudeste, zona de residuos"],
+  ["CEB-08", "cebadera", "perimetro", 500, 578, "Portón principal sur"],
+  ["CEB-09", "cebadera", "perimetro", 45, 572, "Esquina sudoeste, playa de camiones"],
+  ["CEB-10", "cebadera", "perimetro", 45, 300, "Cerco oeste, silos exteriores"],
+  ["MEC-01", "mecanica", "almacen", 100, 130, "Rack A, nivel piso"],
+  ["MEC-02", "mecanica", "almacen", 300, 130, "Rack B, nivel piso"],
+  ["MEC-03", "mecanica", "almacen", 100, 255, "Ingreso de materia prima"],
+  ["MEC-04", "mecanica", "almacen", 300, 255, "Pasillo central, sector big bags"],
+  ["UV-01", "uv", "almacen", 200, 268, "Puerta de carga, a 3 m de la abertura"],
+  ["FER-01", "feromona", "almacen", 160, 190, "Pallets de harina, nivel 2"],
+  ["FER-02", "feromona", "almacen", 250, 190, "Pallets de cereales, nivel 2"],
+  ["UV-02", "uv", "produccion", 375, 125, "Ingreso a sala de proceso"],
+  ["UV-03", "uv", "produccion", 655, 125, "Salida a empaque"],
+  ["UV-04", "uv", "produccion", 375, 350, "Esclusa de personal"],
+  ["UV-05", "uv", "produccion", 655, 350, "Sala de mezclado"],
+  ["MEC-05", "mecanica", "produccion", 515, 230, "Línea 1, base de equipo"],
+  ["MEC-06", "mecanica", "produccion", 440, 305, "Línea 2, junto a drenaje"],
+  ["FER-03", "feromona", "produccion", 590, 165, "Tolva de dosificación"],
+  ["UV-06", "uv", "empaque", 725, 125, "Sala de empaque primario"],
+  ["UV-07", "uv", "empaque", 910, 262, "Ingreso de film y cajas"],
+  ["MEC-07", "mecanica", "empaque", 815, 190, "Zona de paletizado"],
+  ["FER-04", "feromona", "empaque", 905, 125, "Producto terminado, estantería"],
+  ["MEC-08", "mecanica", "expedicion", 100, 335, "Cámara de producto terminado"],
+  ["MEC-09", "mecanica", "expedicion", 300, 335, "Andén de carga, portón 1"],
+  ["UV-08", "uv", "expedicion", 200, 495, "Sector de despacho"],
+  ["MEC-10", "mecanica", "expedicion", 300, 495, "Portón 2"],
+  ["CEB-11", "cebadera", "expedicion", 100, 495, "Andén exterior, cerca del cerco"],
+  ["UV-09", "uv", "comedor", 725, 345, "Cocina de personal"],
+  ["MEC-11", "mecanica", "comedor", 915, 345, "Depósito de insumos"],
+  ["MEC-12", "mecanica", "comedor", 815, 415, "Vestuarios, sector duchas"]
+];
+
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* Evalúa una lectura y devuelve estado sugerido y nivel de actividad (0 a 3) */
+function evaluate(type, valor, umbral) {
+  const v = Number(valor) || 0;
+  if (type === "cebadera") {
+    if (v <= 0) return { status: "ok", nivel: 0 };
+    if (v <= 50) return { status: "parcial", nivel: v <= 25 ? 1 : 2 };
+    return { status: "captura", nivel: v >= 100 ? 3 : 2 };
+  }
+  if (type === "mecanica") {
+    if (v <= 0) return { status: "ok", nivel: 0 };
+    return { status: "captura", nivel: v >= 2 ? 3 : 2 };
+  }
+  const u = umbral || 10;
+  if (v <= 0.4 * u) return { status: "ok", nivel: 0 };
+  if (v < u) return { status: "parcial", nivel: v <= 0.7 * u ? 1 : 2 };
+  return { status: "captura", nivel: v >= 1.5 * u ? 3 : 2 };
+}
+
+/* Tendencia por regresión lineal sobre las últimas 6 lecturas */
+function trend(vals, type, umbral) {
+  const v = vals.slice(-6), n = v.length;
+  if (n < 3) return { dir: "flat", slope: 0, rising: false, label: "Datos insuficientes" };
+  const xm = (n - 1) / 2, ym = v.reduce((a, b) => a + b, 0) / n;
+  let num = 0, den = 0;
+  v.forEach((y, i) => { num += (i - xm) * (y - ym); den += (i - xm) * (i - xm); });
+  const slope = den ? num / den : 0;
+  const thr = type === "cebadera" ? 5 : Math.max(0.4, (umbral || 10) * 0.04);
+  const dir = slope > thr ? "up" : slope < -thr ? "down" : "flat";
+  const l3 = v.slice(-3);
+  const rising = l3[0] < l3[1] && l3[1] < l3[2];
+  const u = type === "cebadera" ? "pts/sem" : "capt./sem";
+  const s = (slope > 0 ? "+" : "") + slope.toFixed(1) + " " + u;
+  return { dir, slope, rising, label: dir === "up" ? "Creciente (" + s + ")" : dir === "down" ? "Decreciente (" + s + ")" : "Estable (" + s + ")" };
+}
+
+const fmtValor = (type, v) => type === "cebadera" ? v + " %" : v + (v === 1 ? " captura" : " capturas");
+
+function noteFor(s, ev, danada) {
+  if (danada) return "Estación dañada o faltante. Se solicita reposición y se verifica el entorno.";
+  if (ev.status === "ok") return "";
+  if (s.type === "cebadera") return ev.status === "parcial" ? "Consumo parcial del cebo. Se repone y se refuerza el monitoreo." : "Consumo elevado del cebo. Se revisan ingresos y se refuerza el control en el sector.";
+  if (s.type === "mecanica") return "Roedor capturado. Se retira, se desinfecta la trampa y se revisa el sector.";
+  return ev.status === "parcial" ? "Capturas por debajo del umbral. Se cambia la lámina adhesiva." : "Capturas sobre el umbral de acción. Se identifica la fuente y se refuerza la limpieza.";
+}
+
+function buildSeed() {
+  const rnd = mulberry32(20261207);
+  const stations = STATION_DEFS.map((d, i) => ({
+    id: "S" + pad(i + 1), code: d[0], type: d[1], zone: d[2], x: d[3], y: d[4], desc: d[5],
+    plaga: TYPES[d[1]].plaga, umbral: TYPES[d[1]].umbral, activa: true
+  }));
+  const overdueBase = { "CEB-04": 11, "FER-03": 17, "MEC-11": 9 };
+  const profiles = {
+    "CEB-03": [0, 0, 0, 25, 25, 50, 50, 75, 100],
+    "CEB-07": [0, 25, 0, 0, 25, 0, 25, 0, 25],
+    "CEB-11": [0, 0, 25, 25, 0, 25, 50, 25, 50],
+    "CEB-05": [0, 0, 0, 0, 0, 25, 0, 0, 0],
+    "UV-04": [5, 6, 8, 9, 12, 14, 17, 20, 24],
+    "UV-07": [4, 5, 6, 5, 7, 8, 9, 10, 10],
+    "UV-09": [3, 5, 6, 4, 8, 7, 9, 11, 12],
+    "FER-02": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "FER-01": [0, 1, 1, 2, 1, 2, 2, 3, 3],
+    "MEC-03": [0, 0, 0, 0, 0, 0, 0, 1, 1],
+    "MEC-09": [0, 0, 0, 0, 0, 1, 0, 0, 1]
+  };
+  const defVal = type => type === "cebadera" ? (rnd() < 0.08 ? 25 : 0) : type === "uv" ? Math.floor(rnd() * 5) + 1 : type === "feromona" ? Math.floor(rnd() * 3) : 0;
+  const inspections = [];
+  let n = 1;
+  stations.forEach((s, si) => {
+    const prof = profiles[s.code];
+    const base = overdueBase[s.code] || (1 + (si % 3));
+    for (let k = 0; k < 9; k++) {
+      const v = prof ? prof[k] : defVal(s.type);
+      let ev = evaluate(s.type, v, s.umbral);
+      const danada = (s.code === "CEB-05" && k === 8) || (s.code === "MEC-12" && k === 5);
+      if (danada) ev = { status: "danada", nivel: 0 };
+      inspections.push({
+        id: "INS-" + String(n++).padStart(4, "0"), stationId: s.id,
+        date: addDays(TODAY, -((8 - k) * 7 + base)), tech: TECHS[(si + k) % 3],
+        status: ev.status, nivel: ev.nivel, valor: danada ? 0 : v,
+        mant: ev.status !== "ok", obs: noteFor(s, ev, danada)
+      });
+    }
+  });
+  const sid = code => stations.find(s => s.code === code).id;
+  const lastOf = code => inspections.filter(r => r.stationId === sid(code)).sort((a, b) => a.date < b.date ? -1 : 1).pop();
+  const prev = (code, k) => inspections.filter(r => r.stationId === sid(code)).sort((a, b) => a.date < b.date ? -1 : 1)[k];
+  const ncs = [
+    {
+      id: "NC-0001", estacionId: sid("CEB-03"), titulo: "CEB-03: consumo total del cebo", descripcion: "Consumo del 100 % del bloque en el muro norte. Se detecta tránsito de roedores cerca de la sala de máquinas.",
+      severidad: "critica", responsable: ZMAP.perimetro.owner, apertura: lastOf("CEB-03").date, limite: addDays(TODAY, 1), estado: "Abierta",
+      causa: "", accion: "", cierre: "", comentario: "", inspeccion: lastOf("CEB-03").id,
+      historial: [{ f: lastOf("CEB-03").date, t: "NC generada automáticamente desde la inspección " + lastOf("CEB-03").id }]
+    },
+    {
+      id: "NC-0002", estacionId: sid("UV-04"), titulo: "UV-04: capturas sobre el umbral en la esclusa", descripcion: "24 capturas en la semana, con umbral de acción de 15. Tendencia creciente en las últimas 8 semanas.",
+      severidad: "critica", responsable: ZMAP.produccion.owner, apertura: lastOf("UV-04").date, limite: addDays(TODAY, 2), estado: "En proceso",
+      causa: "Puerta de la esclusa queda abierta durante el cambio de turno.", accion: "Instalar cortina de aire, cambiar lámpara y lámina adhesiva, reforzar el monitoreo diario.", cierre: "", comentario: "", inspeccion: lastOf("UV-04").id,
+      historial: [{ f: lastOf("UV-04").date, t: "NC generada automáticamente desde la inspección " + lastOf("UV-04").id }, { f: addDays(TODAY, -1), t: "Estado: Abierta → En proceso" }]
+    },
+    {
+      id: "NC-0003", estacionId: sid("CEB-05"), titulo: "CEB-05: estación dañada o faltante", descripcion: "Estación dañada, probablemente por el movimiento de contenedores de residuos.",
+      severidad: "mayor", responsable: ZMAP.perimetro.owner, apertura: lastOf("CEB-05").date, limite: addDays(TODAY, 5), estado: "Abierta",
+      causa: "", accion: "", cierre: "", comentario: "", inspeccion: lastOf("CEB-05").id,
+      historial: [{ f: lastOf("CEB-05").date, t: "NC generada automáticamente desde la inspección " + lastOf("CEB-05").id }]
+    },
+    {
+      id: "NC-0004", estacionId: sid("MEC-12"), titulo: "MEC-12: estación dañada o faltante", descripcion: "Trampa fuera de su posición en el sector de duchas.",
+      severidad: "mayor", responsable: ZMAP.comedor.owner, apertura: prev("MEC-12", 5).date, limite: addDays(prev("MEC-12", 5).date, 7), estado: "Cerrada",
+      causa: "Limpieza de vestuarios sin reposicionar la trampa.", accion: "Se repuso y se fijó la trampa a la pared. Se capacitó al personal de limpieza.", cierre: addDays(prev("MEC-12", 5).date, 4), comentario: "Verificada en la inspección siguiente.", inspeccion: prev("MEC-12", 5).id,
+      historial: [{ f: prev("MEC-12", 5).date, t: "NC generada automáticamente desde la inspección " + prev("MEC-12", 5).id }, { f: addDays(prev("MEC-12", 5).date, 4), t: "Estado: En proceso → Cerrada" }]
+    },
+    {
+      id: "NC-0005", estacionId: null, titulo: "Abertura sin sellar bajo el portón 2 de Expedición", descripcion: "Hallazgo de auditoría interna: luz de unos 2 cm bajo el portón, vía de ingreso de roedores e insectos.",
+      severidad: "mayor", responsable: ZMAP.perimetro.owner, apertura: addDays(TODAY, -20), limite: addDays(TODAY, -3), estado: "En proceso",
+      causa: "Desgaste del burlete inferior.", accion: "Reemplazar burlete y colocar zócalo metálico.", cierre: "", comentario: "", inspeccion: "",
+      historial: [{ f: addDays(TODAY, -20), t: "NC creada manualmente (auditoría interna)" }, { f: addDays(TODAY, -12), t: "Estado: Abierta → En proceso" }]
+    },
+    {
+      id: "NC-0006", estacionId: sid("CEB-07"), titulo: "Acumulación de residuos orgánicos junto a CEB-07", descripcion: "Residuos fuera de los contenedores en la zona sudeste.",
+      severidad: "menor", responsable: ZMAP.expedicion.owner, apertura: addDays(TODAY, -45), limite: addDays(TODAY, -38), estado: "Cerrada",
+      causa: "Contenedores sin tapa.", accion: "Reposición de tapas y limpieza semanal documentada.", cierre: addDays(TODAY, -40), comentario: "Zona libre de residuos en dos controles consecutivos.", inspeccion: "",
+      historial: [{ f: addDays(TODAY, -45), t: "NC creada manualmente (inspección de orden y limpieza)" }, { f: addDays(TODAY, -40), t: "Estado: En proceso → Cerrada" }]
+    }
+  ];
+  const products = [
+    { id: "P1", nombre: "Fendona 6SC", marca: "Basf S.A", tipo: "Insecticida de suspensión concentrada", ingrediente: "Alfacipermetrina 6 %", concentracion: "", formulacion: "", habSenasa: true, registro: "C-0566", habVenc: "2029-08-01", lote: "", venc: "", vencTxt: "", stock: "Sin producto en planta (próximo a comprar)", dosis: "50 ml cada 5 litros de agua", reingreso: null, plaga: "Insectos", uso: "Desinsectación en exteriores de la planta (vereda perimetral y paredes externas)", clase: "", fds: "", responsable: "Manuel Ludueña (Responsable de calidad e inocuidad)" },
+    { id: "P2", nombre: "Tacazo", marca: "Basf S.A", tipo: "Insecticida de suspensión concentrada", ingrediente: "Alfacipermetrina + flufenoxurón", concentracion: "", formulacion: "", habSenasa: true, registro: "C-2807", habVenc: "2027-09-28", lote: "002-24-16000", venc: "2027-03-23", vencTxt: "", stock: "En planta", dosis: "20 ml por cada litro de agua", reingreso: null, plaga: "Insectos", uso: "Desinsectación en exteriores de la planta (vereda perimetral y paredes externas)", clase: "", fds: "", responsable: "Manuel Ludueña (Responsable de calidad e inocuidad)" },
+    { id: "P3", nombre: "Proteginal", marca: "Chemotecnica", tipo: "Insecticida piretroide", ingrediente: "Cipermetrina 20 %", concentracion: "", formulacion: "", habSenasa: true, registro: "C-375", habVenc: "2030-04-01", lote: "030357", venc: "2029-05-31", vencTxt: "05/2029", stock: "En planta", dosis: "75 ml cada 5 litros de agua", reingreso: null, plaga: "Insectos", uso: "Desinsectación en exteriores de la planta (vereda perimetral y paredes externas)", clase: "", fds: "", responsable: "Manuel Ludueña (Responsable de calidad e inocuidad)" },
+    { id: "P4", nombre: "Rodilon bloque", marca: "Bayer", tipo: "Rodenticida", ingrediente: "Difetialona", concentracion: "", formulacion: "", habSenasa: true, registro: "C-2541", habVenc: "2030-11-13", lote: "1293-24-909", venc: "2027-05-31", vencTxt: "05/2027", stock: "En planta", dosis: "2 por estación de monitoreo", reingreso: null, plaga: "Roedores", uso: "Colocación en las cebaderas, cebaderas perimetrales a la planta", clase: "", fds: "", responsable: "Manuel Ludueña (Responsable de calidad e inocuidad)" },
+    { id: "P5", nombre: "Mosca plus", marca: "Aviar", tipo: "Insecticida mosquicida adulticida con atractante", ingrediente: "Imidacloprid", concentracion: "", formulacion: "", habSenasa: true, registro: "07-223", habVenc: "2027-08-08", lote: "", venc: "", vencTxt: "", stock: "Sin producto en planta (próximo a comprar)", dosis: "Cada 100 g de producto se agrega 1 litro de agua", reingreso: null, plaga: "Moscas", uso: "Perímetro de zona de residuos exterior", clase: "", fds: "", responsable: "Manuel Ludueña (Responsable de calidad e inocuidad)" },
+    { id: "P6", nombre: "Fly hunt", marca: "Urca", tipo: "Cebo líquido ecológico no tóxico", ingrediente: "Levadura y bicarbonato de sodio", concentracion: "", formulacion: "", habSenasa: false, exento: true, notaSenasa: "Nota DIRABIO N° 06/15 (SENASA, 03/08/2015)", registro: "No requiere inscripción", habVenc: "", lote: "009838", venc: "2028-10-01", vencTxt: "", stock: "En planta", dosis: "Diluir 1,5 litros de cebo en 4 litros de agua", reingreso: null, plaga: "Moscas", uso: "Perímetro externo de la planta", clase: "", fds: "", responsable: "Manuel Ludueña (Responsable de calidad e inocuidad)" }
+  ];
+  const mk = (i, dias, hora, area, plaga, metodo, pid, dosis, reingreso, tec) => {
+    const p = products.find(x => x.id === pid);
+    return { id: "AP-" + String(i).padStart(4, "0"), fecha: addDays(TODAY, -dias), hora, area, plaga, metodo, productoId: pid, producto: p.nombre, ingrediente: ingText(p), lote: p.lote, dosis, registro: p.registro, reingreso, tecnico: tec };
+  };
+  const apps = [
+    mk(1, 3, "21:30", "Perímetro exterior, cebaderas", "Roedores", "Reposición de cebo", "P4", "2 bloques por estación de monitoreo", 0, "Manuel Ludueña"),
+    mk(2, 10, "20:00", "Exterior de planta, vereda perimetral", "Insectos", "Pulverización residual", "P3", "75 ml cada 5 litros de agua", 4, "Manuel Ludueña"),
+    mk(3, 17, "19:30", "Exterior de planta, paredes externas", "Insectos", "Pulverización residual", "P2", "20 ml por cada litro de agua", 4, "Manuel Ludueña"),
+    mk(4, 24, "19:00", "Perímetro de zona de residuos exterior", "Moscas", "Cebo líquido", "P6", "1,5 litros de cebo en 4 litros de agua", 1, "Manuel Ludueña"),
+    mk(5, 38, "21:00", "Perímetro exterior, cebaderas", "Roedores", "Reposición de cebo", "P4", "2 bloques por estación de monitoreo", 0, "Manuel Ludueña"),
+    mk(6, 52, "20:30", "Exterior de planta, vereda perimetral", "Insectos", "Pulverización residual", "P3", "75 ml cada 5 litros de agua", 4, "Manuel Ludueña"),
+    mk(7, 66, "19:30", "Perímetro de zona de residuos exterior", "Moscas", "Aspersión", "P5", "100 g de producto en 1 litro de agua", 2, "Manuel Ludueña"),
+    mk(8, 80, "21:15", "Perímetro exterior, cebaderas", "Roedores", "Reposición de cebo", "P4", "2 bloques por estación de monitoreo", 0, "Manuel Ludueña")
+  ].map(a => { const r = addHours(a.fecha, a.hora, a.reingreso); return { ...a, reingresoFecha: r.date, reingresoHora: r.time }; });
+  const certs = [
+    { id: "CS-2026-118", empresa: "ServiMIP Centro S.R.L.", tipo: "Servicio MIP mensual (roedores e insectos)", emision: addDays(TODAY, -5), vigencia: addDays(TODAY, 25), tecnico: "Pablo Gómez", matricula: "Mat. prov. 1043", habilitacion: "Hab. municipal 2214/23" },
+    { id: "CS-2026-104", empresa: "ServiMIP Centro S.R.L.", tipo: "Servicio MIP mensual (roedores e insectos)", emision: addDays(TODAY, -35), vigencia: addDays(TODAY, -5), tecnico: "Pablo Gómez", matricula: "Mat. prov. 1043", habilitacion: "Hab. municipal 2214/23" },
+    { id: "CS-2026-091", empresa: "ServiMIP Centro S.R.L.", tipo: "Desinsectación de almacén (polilla de los granos)", emision: addDays(TODAY, -17), vigencia: addDays(TODAY, 73), tecnico: "Lucía Ferreyra", matricula: "Mat. prov. 1188", habilitacion: "Hab. municipal 2214/23" },
+    { id: "CS-2026-066", empresa: "ServiMIP Centro S.R.L.", tipo: "Desratización y control perimetral", emision: addDays(TODAY, -80), vigencia: addDays(TODAY, 10), tecnico: "Marcos Allende", matricula: "Mat. prov. 1230", habilitacion: "Hab. municipal 2214/23" }
+  ];
+  return { v: 3, stations, inspections, apps, products, ncs, certs };
+}
+
+const KEY = "centinela-mip-v1";
+function migrate(o) {
+  if (o.v >= 3) return o;
+  if (o.v === 2) return { ...o, v: 3, products: o.products.map(p => p.id === "P6" && /^sin registro/i.test(p.registro || "") ? { ...p, habSenasa: false, exento: true, notaSenasa: "Nota DIRABIO N° 06/15 (SENASA, 03/08/2015)", registro: "No requiere inscripción" } : p) };
+  const seed = buildSeed();
+  const num = id => parseInt(String(id).replace(/\D/g, ""), 10) || 0;
+  return { ...o, v: 3,
+    products: [...seed.products, ...o.products.filter(p => num(p.id) > 6)],
+    apps: [...seed.apps, ...o.apps.filter(a => num(a.id) > 8)] };
+}
+function loadDb() { try { const s = localStorage.getItem(KEY); if (s) { const o = JSON.parse(s); if (o && o.stations && o.inspections) return migrate(o); } } catch (e) { } return null; }
+function saveDb(db) { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { } }
+
+function latestMap(insp) {
+  const m = {};
+  for (const r of insp) { const c = m[r.stationId]; if (!c || r.date > c.date || (r.date === c.date && r.id > c.id)) m[r.stationId] = r; }
+  return m;
+}
+function stationHistory(insp, id) {
+  return insp.filter(r => r.stationId === id).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1);
+}
+const isOverdue = (s, l) => !l || diffDays(TODAY, l.date) > TYPES[s.type].freq;
+const isActivity = st => st === "parcial" || st === "captura";
+const isOpenNC = n => n.estado !== "Cerrada";
+const ncOverdue = n => isOpenNC(n) && n.limite < TODAY;
+
+const ingText = p => (p.ingrediente || "") + (p.concentracion ? " " + p.concentracion : "");
+function prodState(p) {
+  if (!p.venc) return { tone: "warn", label: "Sin lote en planta", days: 99999, key: "sinstock" };
+  const d = diffDays(p.venc, TODAY);
+  if (d < 0) return { tone: "crit", label: "Vencido hace " + (-d) + " d", days: d, key: "vencido" };
+  if (d <= 90) return { tone: d <= 30 ? "crit" : "warn", label: "Vence en " + d + " d", days: d, key: "proximo" };
+  return { tone: "ok", label: "Vigente", days: d, key: "vigente" };
+}
+function habState(p) {
+  if (p.exento) return { tone: "ok", label: "Exento de inscripción", days: 99998, key: "exento" };
+  if (!p.habSenasa || !p.registro || /^sin/i.test(p.registro)) return { tone: "crit", label: "Sin registro SENASA", days: -99999, key: "sinreg" };
+  if (!p.habVenc) return { tone: "warn", label: "Vencimiento a completar", days: 99999, key: "nodato" };
+  const d = diffDays(p.habVenc, TODAY);
+  if (d < 0) return { tone: "crit", label: "Habilitación vencida", days: d, key: "vencida" };
+  if (d <= 180) return { tone: "warn", label: "Vence en " + d + " d", days: d, key: "proxima" };
+  return { tone: "ok", label: "Habilitada", days: d, key: "ok" };
+}
+const vencShow = p => p.vencTxt || (p.venc ? fmt(p.venc) : "—");
+function certState(c) {
+  const d = diffDays(c.vigencia, TODAY);
+  if (d < 0) return { tone: "crit", label: "Vencido", days: d };
+  if (d <= 30) return { tone: "warn", label: "Vence en " + d + " d", days: d };
+  return { tone: "ok", label: "Vigente", days: d };
+}
+
+function computeAlerts(db, last) {
+  const out = [];
+  const st = Object.fromEntries(db.stations.map(s => [s.id, s]));
+  db.ncs.filter(isOpenNC).forEach(n => {
+    const over = ncOverdue(n);
+    if (n.severidad === "critica" || over) out.push({ key: "nc" + n.id, level: "crit", icon: "AlertTriangle", title: n.id + " · " + n.titulo, detail: (over ? "Vencida el " + fmt(n.limite) : "Límite " + fmt(n.limite)) + " · " + n.responsable, go: ["acciones", { nc: n.id }] });
+    else out.push({ key: "nc" + n.id, level: "warn", icon: "AlertTriangle", title: n.id + " · " + n.titulo, detail: "Límite " + fmt(n.limite) + " · " + n.responsable, go: ["acciones", { nc: n.id }] });
+  });
+  db.stations.filter(s => s.activa !== false).forEach(s => {
+    const l = last[s.id];
+    if (l && l.status === "danada" && !db.ncs.some(n => isOpenNC(n) && n.estacionId === s.id)) out.push({ key: "dn" + s.id, level: "crit", icon: "Wrench", title: s.code + " dañada o faltante", detail: ZMAP[s.zone].name + " · " + s.desc, go: ["estaciones", { station: s.id }] });
+  });
+  db.products.forEach(p => {
+    const ps = prodState(p);
+    if (ps.key === "vencido") out.push({ key: "pv" + p.id, level: "crit", icon: "FlaskConical", title: p.nombre + " vencido", detail: "Lote " + (p.lote || "—") + " · venció el " + fmt(p.venc) + ". No debe usarse.", go: ["aplicaciones", { tab: "productos" }] });
+    else if (ps.key === "proximo" && ps.days <= 30) out.push({ key: "pv" + p.id, level: "warn", icon: "FlaskConical", title: p.nombre + " próximo a vencer", detail: "Lote " + (p.lote || "—") + " · vence el " + fmt(p.venc), go: ["aplicaciones", { tab: "productos" }] });
+  });
+  db.products.forEach(p => {
+    const hs = habState(p);
+    if (hs.key === "sinreg") out.push({ key: "hr" + p.id, level: "crit", icon: "ShieldAlert", title: p.nombre + " sin registro SENASA", detail: "Verifique con el proveedor (" + (p.marca || "sin marca") + ") antes de usarlo en planta.", go: ["aplicaciones", { tab: "senasa" }] });
+    else if (hs.key === "vencida") out.push({ key: "hr" + p.id, level: "crit", icon: "ShieldAlert", title: "Habilitación SENASA vencida: " + p.nombre, detail: "Registro " + p.registro + " · venció el " + fmt(p.habVenc), go: ["aplicaciones", { tab: "senasa" }] });
+    else if (hs.key === "proxima") out.push({ key: "hr" + p.id, level: "warn", icon: "ShieldAlert", title: "Habilitación SENASA por vencer: " + p.nombre, detail: "Registro " + p.registro + " · vence el " + fmt(p.habVenc), go: ["aplicaciones", { tab: "senasa" }] });
+  });
+  db.certs.forEach(c => {
+    const cs = certState(c);
+    if (cs.days >= 0 && cs.days <= 30) out.push({ key: "cs" + c.id, level: "warn", icon: "FileText", title: "Certificado " + c.id + " por vencer", detail: c.tipo + " · vigente hasta " + fmt(c.vigencia), go: ["aplicaciones", { tab: "certificados" }] });
+  });
+  const od = db.stations.filter(s => s.activa !== false && isOverdue(s, last[s.id]));
+  if (od.length) out.push({ key: "od", level: "warn", icon: "Clock", title: od.length + (od.length === 1 ? " estación con inspección vencida" : " estaciones con inspección vencida"), detail: od.slice(0, 6).map(s => s.code).join(", ") + (od.length > 6 ? "…" : ""), go: ["inspecciones", {}] });
+  return out.sort((a, b) => (a.level === b.level ? 0 : a.level === "crit" ? -1 : 1));
+}
+
+function computeKPIs(db, last, alerts) {
+  const act = db.stations.filter(s => s.activa !== false);
+  const overdue = act.filter(s => isOverdue(s, last[s.id]));
+  const cumpl = act.length ? Math.round(100 * (act.length - overdue.length) / act.length) : 0;
+  const recent = new Set();
+  db.inspections.forEach(r => { if (isActivity(r.status) && diffDays(TODAY, r.date) <= 7 && act.some(s => s.id === r.stationId)) recent.add(r.stationId); });
+  const exp = db.products.map(prodState);
+  return {
+    cumpl, overdue: overdue.length, total: act.length, recent: recent.size,
+    porVencer: exp.filter(e => e.key === "proximo").length, vencidos: exp.filter(e => e.key === "vencido").length,
+    crit: alerts.filter(a => a.level === "crit").length
+  };
+}
+
+function weeklySeries(db, n, zoneId) {
+  const sMap = Object.fromEntries(db.stations.map(s => [s.id, s]));
+  const out = [];
+  for (let w = n - 1; w >= 0; w--) {
+    const end = addDays(TODAY, -w * 7), start = addDays(end, -6);
+    const roed = new Set(), ins = new Set();
+    let cs = 0, cn = 0, capt = 0;
+    db.inspections.forEach(r => {
+      if (r.date < start || r.date > end) return;
+      const s = sMap[r.stationId];
+      if (!s || (zoneId && zoneId !== "todas" && s.zone !== zoneId)) return;
+      if (isActivity(r.status)) (TYPES[s.type].group === "roedores" ? roed : ins).add(s.id);
+      if (s.type === "cebadera") { cs += r.valor; cn++; } else if (s.type === "uv" || s.type === "feromona") capt += r.valor;
+    });
+    out.push({ label: fmtShort(end), a: roed.size, b: ins.size, consumo: cn ? Math.round(cs / cn) : 0, capt });
+  }
+  return out;
+}
+
+function placeIn(zone, k) {
+  const z = ZMAP[zone];
+  if (zone === "perimetro") {
+    const w = z.w - 50, h = z.h - 50, P = 2 * (w + h);
+    let d = ((k * 0.1371 + 0.05) % 1) * P;
+    const x0 = z.x + 25, y0 = z.y + 25;
+    if (d < w) return [x0 + d, y0]; d -= w;
+    if (d < h) return [x0 + w, y0 + d]; d -= h;
+    if (d < w) return [x0 + w - d, y0 + h]; d -= w;
+    return [x0, y0 + h - d];
+  }
+  return [z.x + 30 + ((k * 67) % (z.w - 60)), z.y + 42 + ((k * 41) % (z.h - 72))];
+}
+
+function nextId(prefix, list, field, digits) {
+  const m = list.reduce((a, r) => Math.max(a, parseInt(String(r[field]).slice(prefix.length)) || 0), 0) + 1;
+  return prefix + String(m).padStart(digits, "0");
+}
+
+function niceMax(v) {
+  if (v <= 0) return 2;
+  const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p;
+  const nf = f <= 2 ? 2 : f <= 4 ? 4 : f <= 6 ? 6 : f <= 8 ? 8 : 10;
+  return Math.max(2, nf * p);
+}
+
+function toCSV(rows, cols) {
+  const q = v => { const s = v === null || v === undefined ? "" : String(v); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return [cols.map(c => q(c.h)).join(",")].concat(rows.map(r => cols.map(c => q(c.f(r))).join(","))).join("\n");
+}
+
+/*==UI==*/
+/* ===================== INTERFAZ ===================== */
+const LOGO = "data:image/png;base64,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";
+const L = window["lucide-react"] || window.lucideReact || window.LucideReact || {};
+const { useState, useMemo, useEffect, useRef } = React;
+const html = htm.bind(React.createElement);
+
+const Ic = ({ n, size = 18, className = "", ...p }) => {
+  const C = L[n];
+  if (!C) return html`<span style=${{ width: size, height: size, display: "inline-block" }} />`;
+  return html`<${C} size=${size} strokeWidth=${2} className=${className} aria-hidden="true" ...${p} />`;
+};
+const Badge = ({ tone = "mute", children }) => html`<span className=${"badge " + tone}><i className="dot" />${children}</span>`;
+const StatusBadge = ({ s, type }) => html`<${Badge} tone=${STATUS[s].tone}>${statusLabel(type, s)}<//>`;
+const swatch = k => k === "danada" ? { background: "repeating-linear-gradient(45deg,var(--f-crit) 0 3px,var(--surface) 3px 6px)", border: "1px solid var(--f-crit)" } : { background: "var(" + STATUS[k].fill + ")" };
+
+const PageHead = ({ title, sub, children }) => html`<div className="pagehead"><div className="min-w-0"><h1 className="h-display">${title}</h1>${sub && html`<p className="muted">${sub}</p>`}</div><div className="flex flex-wrap items-center gap-2 no-print">${children}</div></div>`;
+
+const Field = ({ label, req, hint, group, children, className = "" }) => group
+  ? html`<div className=${"field " + className} role="group" aria-label=${label}><span className="flabel">${label}${req && html`<b className="req"> *</b>`}</span>${children}${hint && html`<span className="hint">${hint}</span>`}</div>`
+  : html`<label className=${"field " + className}><span className="flabel">${label}${req && html`<b className="req"> *</b>`}</span>${children}${hint && html`<span className="hint">${hint}</span>`}</label>`;
+
+const Modal = ({ title, onClose, children, wide }) => {
+  useEffect(() => { const f = e => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, []);
+  return html`<div className="modal-back" onClick=${e => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className=${"modal " + (wide ? "wide" : "")} role="dialog" aria-modal="true" aria-label=${title}>
+      <div className="modal-head"><h2 className="h-display">${title}</h2><button type="button" className="icon-btn" onClick=${onClose} aria-label="Cerrar"><${Ic} n="X" /></button></div>
+      <div className="modal-body">${children}</div>
+    </div></div>`;
+};
+
+const Spark = ({ values, w = 110, h = 30, color = "var(--accent)" }) => {
+  if (!values || values.length < 2) return html`<span className="muted text-xs">Sin datos</span>`;
+  const mx = Math.max(...values, 1), n = values.length;
+  const pts = values.map((v, i) => [2 + i * (w - 6) / (n - 1), h - 4 - (v / mx) * (h - 9)]);
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const l = pts[n - 1];
+  return html`<svg width=${w} height=${h} viewBox=${"0 0 " + w + " " + h} role="img" aria-label="Tendencia de las últimas lecturas"><path d=${d} fill="none" stroke=${color} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" /><circle cx=${l[0]} cy=${l[1]} r="3.2" fill=${color} /></svg>`;
+};
+
+const TrendTag = ({ tr }) => {
+  const m = { up: ["crit", "TrendingUp"], down: ["ok", "TrendingDown"], flat: ["mute", "Minus"] }[tr.dir];
+  return html`<span className=${"badge " + m[0]}><${Ic} n=${m[1]} size=${13} />${tr.label}</span>`;
+};
+
+/* ---------- Gráficos ---------- */
+const CW = 360, CH = 160, ML = 30, MR = 10, MT = 14, MB = 24;
+function Axes({ max, n, labels }) {
+  const ticks = [0, max / 2, max];
+  const y = v => MT + (CH - MT - MB) * (1 - v / max);
+  const step = n > 9 ? Math.ceil(n / 7) : 1;
+  return html`<g>
+    ${ticks.map(t => html`<g key=${t}><line x1=${ML} x2=${CW - MR} y1=${y(t)} y2=${y(t)} stroke="var(--line)" strokeWidth="1" strokeDasharray=${t === 0 ? "" : "3 3"} /><text x=${ML - 5} y=${y(t) + 3} textAnchor="end" fontSize="9" fill="var(--muted)">${Number.isInteger(t) ? t : t.toFixed(1)}</text></g>`)}
+    ${labels.map((lb, i) => (i % step === 0 || i === n - 1) ? html`<text key=${i} x=${ML + (i + 0.5) * (CW - ML - MR) / n} y=${CH - 8} textAnchor="middle" fontSize="8.5" fill="var(--muted)">${lb}</text>` : null)}
+  </g>`;
+}
+function LineChart({ data, color = "var(--c1)", unit = "", title }) {
+  const vals = data.map(d => d.v), max = niceMax(Math.max(...vals, 0));
+  const n = data.length, y = v => MT + (CH - MT - MB) * (1 - v / max), x = i => ML + (i + 0.5) * (CW - ML - MR) / n;
+  const pts = data.map((d, i) => [x(i), y(d.v)]);
+  const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const area = line + " L" + pts[n - 1][0].toFixed(1) + " " + y(0) + " L" + pts[0][0].toFixed(1) + " " + y(0) + " Z";
+  const l = pts[n - 1], lastV = data[n - 1].v;
+  return html`<svg viewBox=${"0 0 " + CW + " " + CH} className="chart" role="img" aria-label=${title}>
+    <${Axes} max=${max} n=${n} labels=${data.map(d => d.label)} />
+    <path d=${area} fill=${color} fillOpacity="0.12" />
+    <path d=${line} fill="none" stroke=${color} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
+    ${pts.map((p, i) => html`<circle key=${i} cx=${p[0]} cy=${p[1]} r="2.4" fill=${color} />`)}
+    <circle cx=${l[0]} cy=${l[1]} r="5" fill=${color} stroke="var(--surface)" strokeWidth="2" />
+    <text x=${Math.min(l[0], CW - 22)} y=${Math.max(l[1] - 10, 10)} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink)">${lastV}${unit}</text>
+  </svg>`;
+}
+function StackBars({ data, title }) {
+  const max = niceMax(Math.max(...data.map(d => d.a + d.b), 0));
+  const n = data.length, bw = Math.min(26, (CW - ML - MR) / n * 0.62), y = v => MT + (CH - MT - MB) * (1 - v / max);
+  const cx = i => ML + (i + 0.5) * (CW - ML - MR) / n;
+  return html`<svg viewBox=${"0 0 " + CW + " " + CH} className="chart" role="img" aria-label=${title}>
+    <${Axes} max=${max} n=${n} labels=${data.map(d => d.label)} />
+    ${data.map((d, i) => html`<g key=${i}>
+      <rect x=${cx(i) - bw / 2} y=${y(d.a)} width=${bw} height=${Math.max(0, y(0) - y(d.a))} fill="var(--c1)" />
+      <rect x=${cx(i) - bw / 2} y=${y(d.a + d.b)} width=${bw} height=${Math.max(0, y(d.a) - y(d.a + d.b))} fill="var(--c2)" />
+      ${(d.a + d.b) > 0 && html`<text x=${cx(i)} y=${y(d.a + d.b) - 4} textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--ink)">${d.a + d.b}</text>`}
+    </g>`)}
+  </svg>`;
+}
+const SegBar = ({ parts }) => {
+  const tot = parts.reduce((a, p) => a + p.n, 0) || 1;
+  return html`<div><div className="segbar" role="img" aria-label="Distribución de estados">${parts.filter(p => p.n > 0).map(p => html`<div key=${p.k} style=${{ width: (100 * p.n / tot) + "%", ...swatch(p.k) }} />`)}</div>
+    <ul className="legend">${parts.map(p => html`<li key=${p.k}><i style=${swatch(p.k)} />${p.label}<b>${p.n}</b></li>`)}</ul></div>`;
+};
+
+/* ---------- Navegación ---------- */
+const NAV = [
+  { id: "dashboard", label: "Panel", long: "Panel de control", icon: "LayoutDashboard" },
+  { id: "estaciones", label: "Estaciones", long: "Estaciones de control", icon: "Map" },
+  { id: "inspecciones", label: "Inspección", long: "Registro de inspecciones", icon: "ClipboardCheck" },
+  { id: "aplicaciones", label: "Químicos", long: "Productos químicos", icon: "FlaskConical" },
+  { id: "acciones", label: "Acciones", long: "Acciones correctivas", icon: "AlertTriangle" },
+  { id: "reportes", label: "Reportes", long: "Reportes de auditoría", icon: "FileText" }
+];
+const tabFromHash = () => { try { const h = (location.hash || "").replace("#", ""); return NAV.some(n => n.id === h) ? h : "dashboard"; } catch (e) { return "dashboard"; } };
+
+/* ---------- Panel ---------- */
+const Kpi = ({ label, value, unit, sub, tone, icon, onClick }) => html`<button type="button" className="card kpi" onClick=${onClick}>
+  <div className="flex items-center justify-between gap-2"><span className="klabel">${label}</span><span className=${"kicon " + tone}><${Ic} n=${icon} size=${16} /></span></div>
+  <div className="flex items-baseline gap-1"><span className=${"kpi-num " + (tone === "crit" ? "t-crit" : "")}>${value}</span>${unit && html`<span className="kunit">${unit}</span>`}</div>
+  <div className="ksub">${sub}</div></button>`;
+
+function Dashboard({ db, last, alerts, kpi, go }) {
+  const wk = useMemo(() => weeklySeries(db, 8), [db.inspections, db.stations]);
+  const act = db.stations.filter(s => s.activa !== false);
+  const counts = { ok: 0, parcial: 0, captura: 0, danada: 0, nuevo: 0 };
+  act.forEach(s => { counts[last[s.id] ? last[s.id].status : "nuevo"]++; });
+  const zones = ZONES.map(z => {
+    const ids = new Set(act.filter(s => s.zone === z.id).map(s => s.id));
+    const r = db.inspections.filter(x => ids.has(x.stationId) && diffDays(TODAY, x.date) <= 30);
+    const h = r.filter(x => isActivity(x.status)).length;
+    return { z, t: r.length, h, pct: r.length ? Math.round(100 * h / r.length) : 0 };
+  });
+  const prods = db.products.map(p => ({ p, s: prodState(p) })).sort((a, b) => a.s.days - b.s.days).slice(0, 4);
+  const ncCount = { Abierta: 0, "En proceso": 0, Cerrada: 0 };
+  db.ncs.forEach(n => { ncCount[n.estado]++; });
+  const cumplTone = kpi.cumpl >= 95 ? "ok" : kpi.cumpl >= 85 ? "warn" : "crit";
+  return html`<div>
+    <${PageHead} title="Panel de control" sub=${"Programa MIP · Planta Industrial N.º 1 · " + fmt(TODAY)} />
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <${Kpi} label="Cumplimiento de inspecciones" value=${kpi.cumpl} unit="%" tone=${cumplTone} icon="ClipboardCheck" sub=${kpi.overdue === 0 ? "Todas las estaciones al día" : kpi.overdue + " de " + kpi.total + " con inspección vencida"} onClick=${() => go("inspecciones")} />
+      <${Kpi} label="Estaciones con actividad" value=${kpi.recent} unit=${"de " + kpi.total} tone=${kpi.recent > 8 ? "warn" : "ok"} icon="Bug" sub="Consumo o captura en los últimos 7 días" onClick=${() => go("estaciones")} />
+      <${Kpi} label="Productos por vencer" value=${kpi.porVencer} tone=${kpi.vencidos ? "crit" : kpi.porVencer ? "warn" : "ok"} icon="FlaskConical" sub=${kpi.vencidos ? kpi.vencidos + (kpi.vencidos === 1 ? " producto vencido" : " productos vencidos") + " · vencen en 90 días o menos" : "Vencen en 90 días o menos"} onClick=${() => go("aplicaciones", { tab: "productos" })} />
+      <${Kpi} label="Alertas críticas" value=${kpi.crit} tone=${kpi.crit ? "crit" : "ok"} icon="AlertTriangle" sub=${db.ncs.filter(isOpenNC).length + " no conformidades abiertas"} onClick=${() => go("acciones")} />
+    </div>
+
+    <div className="grid lg:grid-cols-5 gap-3 mt-3">
+      <section className="card lg:col-span-3 min-w-0">
+        <div className="card-head"><h2 className="h-display">Alertas activas</h2><span className="muted text-sm">${alerts.length} en total</span></div>
+        ${alerts.length === 0 ? html`<p className="empty">Sin alertas. El programa está al día.</p>` : html`<ul className="alist">${alerts.slice(0, 7).map(a => html`<li key=${a.key}><button type="button" onClick=${() => go(a.go[0], a.go[1])}>
+          <span className=${"aicon " + a.level}><${Ic} n=${a.icon} size=${16} /></span>
+          <span className="min-w-0 flex-1"><b className="block truncate-2">${a.title}</b><span className="muted text-sm block">${a.detail}</span></span>
+          <${Badge} tone=${a.level}>${a.level === "crit" ? "Crítica" : "Atención"}<//>
+        </button></li>`)}</ul>`}
+        ${alerts.length > 7 && html`<p className="muted text-sm p-3">Se muestran 7 de ${alerts.length} alertas. El resto está en cada módulo.</p>`}
+      </section>
+      <section className="card lg:col-span-2 min-w-0">
+        <div className="card-head"><h2 className="h-display">Estado de las estaciones</h2><span className="muted text-sm">${act.length} activas</span></div>
+        <div className="p-4">
+          <${SegBar} parts=${["ok", "parcial", "captura", "danada", "nuevo"].map(k => ({ k, n: counts[k], label: STATUS[k].label }))} />
+          <div className="mt-4 text-sm muted">Última lectura de cada estación. Para ver cuáles requieren atención, abra el mapa.</div>
+          <button type="button" className="btn btn-ghost mt-3" onClick=${() => go("estaciones")}>Ver mapa de estaciones<${Ic} n="ChevronRight" size=${16} /></button>
+        </div>
+      </section>
+    </div>
+
+    <div className="grid md:grid-cols-3 gap-3 mt-3">
+      <section className="card min-w-0"><div className="card-head"><h2 className="h-display">Estaciones con actividad por semana</h2></div>
+        <div className="p-3"><${StackBars} data=${wk} title="Estaciones con actividad por semana" />
+        <ul className="legend mt-1"><li><i style=${{ background: "var(--c1)" }} />Roedores (cebaderas y mecánicas)</li><li><i style=${{ background: "var(--c2)" }} />Insectos (UV y feromonas)</li></ul></div></section>
+      <section className="card min-w-0"><div className="card-head"><h2 className="h-display">Consumo promedio en cebaderas</h2></div>
+        <div className="p-3"><${LineChart} data=${wk.map(w => ({ label: w.label, v: w.consumo }))} unit=" %" title="Consumo promedio semanal en cebaderas" /><p className="muted text-xs px-1">Porcentaje de cebo consumido, promedio semanal.</p></div></section>
+      <section className="card min-w-0"><div className="card-head"><h2 className="h-display">Capturas en trampas de insectos</h2></div>
+        <div className="p-3"><${LineChart} data=${wk.map(w => ({ label: w.label, v: w.capt }))} color="var(--c2s)" title="Capturas semanales en trampas UV y de feromonas" /><p className="muted text-xs px-1">Suma semanal de trampas UV y de feromonas.</p></div></section>
+    </div>
+
+    <div className="grid lg:grid-cols-2 gap-3 mt-3">
+      <section className="card min-w-0"><div className="card-head"><h2 className="h-display">Hallazgos por zona</h2><span className="muted text-sm">Últimos 30 días</span></div>
+        <div className="p-4 grid gap-3">${zones.map(({ z, t, h, pct }) => html`<div key=${z.id} className="zrow"><span className="zname">${z.name}</span>
+          <div className="zbar" role="img" aria-label=${z.name + ": " + pct + " % de lecturas con hallazgo"}><div style=${{ width: Math.max(pct, 2) + "%", background: "var(" + (pct < 10 ? "--f-ok" : pct < 25 ? "--f-warn" : "--f-crit") + ")" }} /></div>
+          <b className="tabnum">${pct}%</b><span className="muted text-xs tabnum">${h}/${t}</span></div>`)}</div>
+        <p className="muted text-xs px-4 pb-4">Porcentaje de lecturas con consumo o captura sobre el total de lecturas de la zona.</p></section>
+      <section className="card min-w-0"><div className="card-head"><h2 className="h-display">Próximos vencimientos y acciones</h2></div>
+        <div className="p-4 grid gap-3">
+          ${prods.map(({ p, s }) => html`<div key=${p.id} className="flex items-center justify-between gap-3"><div className="min-w-0"><b className="block">${p.nombre}</b><span className="muted text-sm">${p.lote ? "Lote " + p.lote + " · " + vencShow(p) : "Sin lote en planta"}</span></div><${Badge} tone=${s.tone}>${s.label}<//></div>`)}
+          <hr className="sep" />
+          <div className="flex flex-wrap gap-2"><${Badge} tone="crit">${ncCount.Abierta} abiertas<//><${Badge} tone="warn">${ncCount["En proceso"]} en proceso<//><${Badge} tone="ok">${ncCount.Cerrada} cerradas<//></div>
+        </div></section>
+    </div>
+  </div>`;
+}
+
+/* ---------- Estaciones ---------- */
+function Marker({ s, status, selected, dim, onPick }) {
+  const f = "var(" + STATUS[status].fill + ")";
+  const common = { fill: f, stroke: "var(--surface)", strokeWidth: 2.5 };
+  const shape = s.type === "cebadera" ? html`<circle r="11" ...${common} />`
+    : s.type === "uv" ? html`<rect x="-10" y="-10" width="20" height="20" rx="4" ...${common} />`
+    : s.type === "feromona" ? html`<polygon points="0,-12 10.4,-6 10.4,6 0,12 -10.4,6 -10.4,-6" ...${common} />`
+    : html`<polygon points="0,-12 12,10 -12,10" ...${common} />`;
+  return html`<g transform=${"translate(" + s.x + " " + s.y + ")"} opacity=${dim ? 0.16 : 1} style=${{ cursor: "pointer" }} tabIndex="0" role="button"
+      aria-label=${s.code + ", " + statusLabel(s.type, status)} onClick=${() => onPick(s.id)} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(s.id); } }}>
+    <title>${s.code + " · " + statusLabel(s.type, status)}</title>
+    ${status === "captura" && html`<circle r="18" fill="none" stroke="var(--f-crit)" strokeWidth="2" />`}
+    ${selected && html`<circle r="23" fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeDasharray="5 3" />`}
+    <circle r="22" fill="transparent" />
+    ${shape}
+    ${status === "danada" && html`<path d="M-5 -5 L5 5 M5 -5 L-5 5" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />`}
+    ${selected && html`<text y="-30" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--ink)" stroke="var(--surface)" strokeWidth="4" paintOrder="stroke">${s.code}</text>`}
+  </g>`;
+}
+
+function StationDetail({ s, db, last, go }) {
+  if (!s) return html`<div className="card p-5 text-center"><${Ic} n="MapPin" size=${28} className="muted mx-auto" /><p className="muted mt-2">Seleccione una estación en el mapa o en el listado para ver su detalle.</p></div>`;
+  const l = last[s.id], hist = stationHistory(db.inspections, s.id);
+  const vals = hist.map(r => r.valor), tr = trend(vals, s.type, s.umbral);
+  const ncs = db.ncs.filter(n => n.estacionId === s.id && isOpenNC(n));
+  const od = isOverdue(s, l);
+  return html`<div className="card">
+    <div className="card-head"><div className="min-w-0"><span className="mono text-lg font-semibold">${s.code}</span><div className="muted text-sm">${TYPES[s.type].label}</div></div><${StatusBadge} s=${l ? l.status : "nuevo"} type=${s.type} /></div>
+    <dl className="dl p-4">
+      <div><dt>Zona</dt><dd>${ZMAP[s.zone].name}</dd></div>
+      <div><dt>Ubicación</dt><dd>${s.desc}</dd></div>
+      <div><dt>Plaga objetivo</dt><dd>${s.plaga}</dd></div>
+      ${s.umbral && s.type !== "mecanica" && html`<div><dt>Umbral de acción</dt><dd>${s.umbral} capturas por semana</dd></div>`}
+      <div><dt>Última inspección</dt><dd>${l ? fmt(l.date) + " · " + l.tech : "Sin registros"} ${od && html`<${Badge} tone="warn">Vencida<//>`}</dd></div>
+      <div><dt>Frecuencia</dt><dd>Cada ${TYPES[s.type].freq} días</dd></div>
+      ${l && html`<div><dt>Última lectura</dt><dd>${fmtValor(s.type, l.valor)} · actividad ${NIVELES[l.nivel].toLowerCase()}</dd></div>`}
+      <div><dt>Tendencia</dt><dd className="grid gap-2"><${TrendTag} tr=${tr} /><${Spark} values=${vals.slice(-9)} w=${160} h=${34} color=${tr.dir === "up" ? "var(--f-crit)" : "var(--accent)"} /></dd></div>
+    </dl>
+    ${ncs.length > 0 && html`<div className="px-4 pb-3 grid gap-2">${ncs.map(n => html`<button key=${n.id} type="button" className="mini-nc" onClick=${() => go("acciones", { nc: n.id })}><${Ic} n="AlertTriangle" size=${15} /><span className="min-w-0 flex-1 text-left"><b>${n.id}</b> ${n.estado} · límite ${fmt(n.limite)}</span><${Ic} n="ChevronRight" size=${15} /></button>`)}</div>`}
+    <div className="px-4 pb-3"><h3 className="sub-h">Últimos registros</h3>
+      <div className="grid gap-1">${hist.slice(-5).reverse().map(r => html`<div key=${r.id} className="flex items-center justify-between gap-2 text-sm"><span className="tabnum">${fmt(r.date)}</span><span className="tabnum muted">${fmtValor(s.type, r.valor)}</span><${StatusBadge} s=${r.status} type=${s.type} /></div>`)}</div></div>
+    <div className="p-4 pt-1"><button type="button" className="btn btn-primary w-full" onClick=${() => go("inspecciones", { station: s.id })}><${Ic} n="ClipboardCheck" size=${17} />Registrar inspección</button></div>
+  </div>`;
+}
+
+function AddStationModal({ db, onClose, onAdd }) {
+  const [type, setType] = useState("cebadera"), [zone, setZone] = useState("perimetro"), [desc, setDesc] = useState(""), [plaga, setPlaga] = useState(TYPES.cebadera.plaga), [umbral, setUmbral] = useState("");
+  const [err, setErr] = useState("");
+  const changeType = t => { setType(t); setPlaga(TYPES[t].plaga); setUmbral(""); };
+  const submit = e => {
+    e.preventDefault();
+    if (!desc.trim()) { setErr("Indique la ubicación de la estación."); return; }
+    onAdd({ type, zone, desc: desc.trim(), plaga, umbral: (type === "uv" || type === "feromona") ? (Number(umbral) || TYPES[type].umbral) : TYPES[type].umbral });
+  };
+  return html`<${Modal} title="Nueva estación" onClose=${onClose}><form onSubmit=${submit} className="grid gap-3">
+    <${Field} label="Tipo de estación" req><select className="inp" id="ns-tipo" value=${type} onChange=${e => changeType(e.target.value)}>${Object.keys(TYPES).map(k => html`<option key=${k} value=${k}>${TYPES[k].label}</option>`)}</select><//>
+    <${Field} label="Zona" req><select className="inp" id="ns-zona" value=${zone} onChange=${e => setZone(e.target.value)}>${ZONES.map(z => html`<option key=${z.id} value=${z.id}>${z.name}</option>`)}</select><//>
+    <${Field} label="Ubicación" req hint="Ejemplo: Rack C, nivel piso"><input className="inp" id="ns-desc" value=${desc} onChange=${e => setDesc(e.target.value)} /><//>
+    <${Field} label="Plaga objetivo"><input className="inp" id="ns-plaga" value=${plaga} onChange=${e => setPlaga(e.target.value)} /><//>
+    ${(type === "uv" || type === "feromona") && html`<${Field} label="Umbral de acción (capturas por semana)"><input className="inp" id="ns-umbral" type="number" min="1" placeholder=${TYPES[type].umbral} value=${umbral} onChange=${e => setUmbral(e.target.value)} /><//>`}
+    ${err && html`<p className="errtxt" role="alert">${err}</p>`}
+    <div className="flex gap-2 justify-end"><button type="button" className="btn btn-ghost" onClick=${onClose}>Cancelar</button><button type="submit" className="btn btn-primary">Agregar estación</button></div>
+  </form><//>`;
+}
+
+function Estaciones({ db, last, go, params, onAddStation }) {
+  const [view, setView] = useState("mapa"), [zone, setZone] = useState("todas"), [type, setType] = useState("todos"), [st, setSt] = useState("todos"), [q, setQ] = useState("");
+  const [sel, setSel] = useState(params.station || null), [adding, setAdding] = useState(false);
+  const act = db.stations.filter(s => s.activa !== false);
+  const stat = s => last[s.id] ? last[s.id].status : "nuevo";
+  const match = s => (zone === "todas" || s.zone === zone) && (type === "todos" || s.type === type) && (st === "todos" || stat(s) === st) && (!q || (s.code + " " + s.desc).toLowerCase().includes(q.toLowerCase()));
+  const list = act.filter(match);
+  const filtered = zone !== "todas" || type !== "todos" || st !== "todos" || q;
+  const selS = db.stations.find(s => s.id === sel);
+  return html`<div>
+    <${PageHead} title="Estaciones de control" sub=${list.length + " de " + act.length + " estaciones"}>
+      <div className="seg" role="group" aria-label="Vista"><button type="button" aria-pressed=${view === "mapa"} onClick=${() => setView("mapa")}><${Ic} n="Map" size=${16} />Mapa</button><button type="button" aria-pressed=${view === "lista"} onClick=${() => setView("lista")}><${Ic} n="List" size=${16} />Listado</button></div>
+      <button type="button" className="btn btn-primary" onClick=${() => setAdding(true)}><${Ic} n="Plus" size=${16} />Nueva estación</button>
+    <//>
+    <div className="card p-3 mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <select className="inp" aria-label="Filtrar por zona" value=${zone} onChange=${e => setZone(e.target.value)}><option value="todas">Todas las zonas</option>${ZONES.map(z => html`<option key=${z.id} value=${z.id}>${z.name}</option>`)}</select>
+      <select className="inp" aria-label="Filtrar por tipo" value=${type} onChange=${e => setType(e.target.value)}><option value="todos">Todos los tipos</option>${Object.keys(TYPES).map(k => html`<option key=${k} value=${k}>${TYPES[k].label}</option>`)}</select>
+      <select className="inp" aria-label="Filtrar por estado" value=${st} onChange=${e => setSt(e.target.value)}><option value="todos">Todos los estados</option><option value="ok">Sin novedad</option><option value="parcial">Consumo parcial / captura baja</option><option value="captura">Captura</option><option value="danada">Dañada / Faltante</option><option value="nuevo">Sin inspección</option></select>
+      <input className="inp" aria-label="Buscar estación" placeholder="Buscar por código o ubicación" value=${q} onChange=${e => setQ(e.target.value)} />
+    </div>
+    <div className="grid xl:grid-cols-[1fr_340px] gap-3 items-start">
+      <div className="min-w-0">
+        ${view === "mapa" ? html`<section className="card">
+          <div className="scroll-x"><svg viewBox="0 0 1000 620" className="plan" role="group" aria-label="Plano de la planta con estaciones de control">
+            <rect x="0" y="0" width="1000" height="620" fill="var(--surface2)" />
+            <rect x="20" y="20" width="960" height="580" rx="6" fill="none" stroke="var(--muted)" strokeWidth="2" strokeDasharray="10 6" />
+            <text x="34" y="14" fontSize="12" fontWeight="600" letterSpacing="1.2" fill="var(--muted)">PERÍMETRO EXTERIOR</text>
+            ${ZONES.filter(z => z.id !== "perimetro").map(z => html`<g key=${z.id}><rect x=${z.x} y=${z.y} width=${z.w} height=${z.h} rx="4" fill="var(--surface)" stroke=${zone === z.id ? "var(--accent)" : "var(--line)"} strokeWidth=${zone === z.id ? 3 : 1.5} />
+              <text x=${z.x + 10} y=${z.y + 20} fontSize="12" fontWeight="600" letterSpacing="1" fill="var(--muted)">${z.name.toUpperCase()}</text></g>`)}
+            ${act.map(s => html`<${Marker} key=${s.id} s=${s} status=${stat(s)} selected=${sel === s.id} dim=${filtered && !match(s)} onPick=${setSel} />`)}
+          </svg></div>
+          <div className="plan-legend">
+            <ul className="legend">${["ok", "parcial", "captura", "danada", "nuevo"].map(k => html`<li key=${k}><i style=${swatch(k)} />${STATUS[k].label}</li>`)}</ul>
+            <ul className="legend"><li>Forma: círculo cebadera</li><li>cuadrado UV</li><li>hexágono feromonas</li><li>triángulo mecánica</li></ul>
+          </div></section>`
+        : html`<section className="card"><div className="scroll-x"><table className="tbl"><thead><tr><th>Código</th><th>Tipo</th><th>Zona</th><th>Ubicación</th><th>Estado</th><th>Última lectura</th><th>Tendencia</th><th>Última inspección</th></tr></thead><tbody>
+          ${list.map(s => { const l = last[s.id], h = stationHistory(db.inspections, s.id), v = h.map(r => r.valor); return html`<tr key=${s.id} className=${"clickable " + (sel === s.id ? "sel" : "")} onClick=${() => setSel(s.id)}>
+            <td className="mono font-semibold">${s.code}</td><td>${TYPES[s.type].label}</td><td>${ZMAP[s.zone].name}</td><td>${s.desc}</td>
+            <td><${StatusBadge} s=${l ? l.status : "nuevo"} type=${s.type} /></td><td className="tabnum">${l ? fmtValor(s.type, l.valor) : "—"}</td>
+            <td><${Spark} values=${v.slice(-8)} w=${90} h=${26} /></td><td className="tabnum">${l ? fmt(l.date) : "—"} ${isOverdue(s, l) && html`<${Badge} tone="warn">Vencida<//>`}</td></tr>`; })}
+          ${list.length === 0 && html`<tr><td colSpan="8" className="empty">Ninguna estación coincide con los filtros.</td></tr>`}
+        </tbody></table></div></section>`}
+      </div>
+      <${StationDetail} s=${selS} db=${db} last=${last} go=${go} />
+    </div>
+    ${adding && html`<${AddStationModal} db=${db} onClose=${() => setAdding(false)} onAdd=${d => { const id = onAddStation(d); setAdding(false); setSel(id); }} />`}
+  </div>`;
+}
+
+/* ---------- Inspecciones ---------- */
+function Inspecciones({ db, last, params, onSave, go }) {
+  const stations = db.stations.filter(s => s.activa !== false);
+  const [zone, setZone] = useState(() => { const s = stations.find(x => x.id === params.station); return s ? s.zone : "todas"; });
+  const [sid, setSid] = useState(params.station || "");
+  const [fecha, setFecha] = useState(TODAY), [tech, setTech] = useState(TECHS[0]);
+  const [valor, setValor] = useState(0), [status, setStatus] = useState("ok"), [nivel, setNivel] = useState(0);
+  const [mant, setMant] = useState(false), [obs, setObs] = useState(""), [resp, setResp] = useState(""), [limite, setLimite] = useState(""), [err, setErr] = useState("");
+  const st = stations.find(s => s.id === sid);
+  const hist = useMemo(() => st ? stationHistory(db.inspections, st.id) : [], [db.inspections, sid]);
+  const pending = stations.filter(s => isOverdue(s, last[s.id]));
+  const pick = id => { setSid(id); setValor(0); setStatus("ok"); setNivel(0); setMant(false); setObs(""); setResp(""); setLimite(""); setErr(""); const s = stations.find(x => x.id === id); if (s) setZone(s.zone); };
+  const applyValor = v => { const val = Math.max(0, Math.min(v, 9999)); setValor(val); if (st && status !== "danada") { const ev = evaluate(st.type, val, st.umbral); setStatus(ev.status); setNivel(ev.nivel); if (ev.status !== "ok") setMant(true); } };
+  const setEstado = k => { setStatus(k); if (k === "danada") { setNivel(0); setValor(0); } else if (st) { const ev = evaluate(st.type, valor, st.umbral); setNivel(ev.nivel); } };
+  const needsNC = !!st && (nivel === 3 || status === "danada");
+  const defResp = st ? ZMAP[st.zone].owner : "", defLim = addDays(fecha || TODAY, status === "danada" ? 7 : 3);
+  const series = st ? hist.map(r => r.valor).concat(status === "danada" ? [] : [valor]) : [];
+  const tr = st ? trend(series, st.type, st.umbral) : null;
+  const prevV = hist.length ? hist[hist.length - 1].valor : null;
+  const submit = e => {
+    e.preventDefault();
+    if (!st) { setErr("Seleccione la estación que está revisando."); return; }
+    if (!fecha || fecha > TODAY) { setErr("La fecha de la inspección no puede ser futura."); return; }
+    if (needsNC && !(resp || defResp)) { setErr("Asigne un responsable para la acción correctiva."); return; }
+    const id = onSave({ stationId: st.id, date: fecha, tech, status, nivel, valor, mant, obs: obs.trim() }, needsNC ? { responsable: resp || defResp, limite: limite || defLim } : null);
+    setSid(""); setValor(0); setStatus("ok"); setNivel(0); setMant(false); setObs(""); setResp(""); setLimite(""); setErr("");
+  };
+  const zoneStations = stations.filter(s => zone === "todas" || s.zone === zone);
+  const recent = db.inspections.slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1).slice(0, 10);
+  const sMap = Object.fromEntries(db.stations.map(s => [s.id, s]));
+  return html`<div>
+    <${PageHead} title="Registro de inspecciones" sub="Revisión de estaciones durante el recorrido" />
+    <div className="grid xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)] gap-3 items-start">
+      <form className="card p-4 grid gap-4" onSubmit=${submit}>
+        ${pending.length > 0 && html`<div><h3 className="sub-h">Pendientes del recorrido (${pending.length})</h3><div className="flex flex-wrap gap-2">${pending.slice(0, 14).map(s => html`<button key=${s.id} type="button" className=${"chip " + (sid === s.id ? "on" : "")} onClick=${() => pick(s.id)}>${s.code}</button>`)}${pending.length > 14 && html`<span className="muted text-sm self-center">y ${pending.length - 14} más</span>`}</div></div>`}
+        <div className="grid sm:grid-cols-2 gap-3">
+          <${Field} label="Zona"><select className="inp" id="in-zona" value=${zone} onChange=${e => { setZone(e.target.value); setSid(""); }}><option value="todas">Todas las zonas</option>${ZONES.map(z => html`<option key=${z.id} value=${z.id}>${z.name}</option>`)}</select><//>
+          <${Field} label="Estación" req><select className="inp" id="in-est" value=${sid} onChange=${e => pick(e.target.value)}><option value="">Seleccione una estación</option>${zoneStations.map(s => html`<option key=${s.id} value=${s.id}>${s.code} · ${s.desc}</option>`)}</select><//>
+          <${Field} label="Fecha de inspección" req><input className="inp" id="in-fecha" type="date" max=${TODAY} value=${fecha} onChange=${e => setFecha(e.target.value)} /><//>
+          <${Field} label="Técnico responsable" req><select className="inp" id="in-tec" value=${tech} onChange=${e => setTech(e.target.value)}>${TECHS.map(t => html`<option key=${t}>${t}</option>`)}</select><//>
+        </div>
+        ${!st ? html`<p className="empty">Seleccione una estación para registrar la lectura.</p>` : html`
+          <div className="station-banner"><${Ic} n=${TYPES[st.type].icon} size=${20} /><div className="min-w-0"><b className="mono">${st.code}</b> · ${TYPES[st.type].label}<div className="muted text-sm">${ZMAP[st.zone].name} · ${st.desc}</div></div></div>
+          ${st.type === "cebadera" ? html`<${Field} group label="Consumo del cebo" req><div className="seg seg-big">${[0, 25, 50, 75, 100].map(v => html`<button key=${v} type="button" aria-pressed=${valor === v} onClick=${() => applyValor(v)}>${v} %</button>`)}</div><//>`
+          : html`<${Field} group label=${st.type === "mecanica" ? "Capturas en la trampa" : "Capturas en el período"} req hint=${st.type !== "mecanica" ? "Umbral de acción: " + st.umbral + " capturas por semana" : "Cualquier captura de roedor es un hallazgo"}><div className="stepper"><button type="button" aria-label="Restar una captura" onClick=${() => applyValor(valor - 1)}><${Ic} n="Minus" /></button><input className="inp tabnum" id="in-valor" type="number" min="0" inputMode="numeric" aria-label="Capturas" value=${valor} onChange=${e => applyValor(parseInt(e.target.value || "0", 10) || 0)} /><button type="button" aria-label="Sumar una captura" onClick=${() => applyValor(valor + 1)}><${Ic} n="Plus" /></button></div><//>`}
+          <${Field} group label="Estado de la estación" req><div className="seg seg-wrap">${["ok", "parcial", "captura", "danada"].map(k => html`<button key=${k} type="button" className=${"st-" + STATUS[k].tone} aria-pressed=${status === k} onClick=${() => setEstado(k)}>${statusLabel(st.type, k)}</button>`)}</div><//>
+          <${Field} group label="Nivel de actividad" req><div className="seg seg-wrap">${NIVELES.map((n, i) => html`<button key=${n} type="button" className=${"st-" + NIVEL_TONE[i]} aria-pressed=${nivel === i} onClick=${() => setNivel(i)}>${n}</button>`)}</div><//>
+          <div className="trendbox">
+            <div className="flex flex-wrap items-center gap-2"><b>Tendencia</b><${TrendTag} tr=${tr} /></div>
+            <${Spark} values=${series.slice(-9)} w=${180} h=${36} color=${tr.dir === "up" ? "var(--f-crit)" : "var(--accent)"} />
+            <p className="muted text-sm">${prevV === null ? "Primera lectura de esta estación." : "Lectura anterior: " + fmtValor(st.type, prevV) + ". Variación: " + (valor - prevV > 0 ? "+" : "") + (valor - prevV) + (st.type === "cebadera" ? " puntos." : " capturas.")}</p>
+            ${tr.rising && valor > 0 && html`<p className="warntxt"><${Ic} n="TrendingUp" size=${15} /> Tres lecturas consecutivas en aumento. Considere reforzar el control en este sector.</p>`}
+          </div>
+          <label className="check"><input type="checkbox" checked=${mant} onChange=${e => setMant(e.target.checked)} /><span>Se realizó mantenimiento (reposición de cebo, cambio de lámina o lámpara)</span></label>
+          <${Field} label="Observaciones"><textarea className="inp" id="in-obs" rows="3" placeholder="Condiciones del sector, evidencias, acciones realizadas" value=${obs} onChange=${e => setObs(e.target.value)} /><//>
+          ${needsNC && html`<div className="ncbox" role="status"><div className="flex items-center gap-2"><${Ic} n="AlertTriangle" size=${18} /><b>Se generará una no conformidad al guardar</b></div>
+            <p className="text-sm">${status === "danada" ? "La estación está dañada o faltante." : "Actividad alta detectada."} La acción correctiva queda vinculada a esta inspección.</p>
+            <div className="grid sm:grid-cols-2 gap-3"><${Field} label="Responsable" req><select className="inp" id="in-resp" value=${resp || defResp} onChange=${e => setResp(e.target.value)}>${RESPONSABLES.map(r => html`<option key=${r}>${r}</option>`)}</select><//>
+            <${Field} label="Fecha límite" req><input className="inp" id="in-lim" type="date" min=${fecha} value=${limite || defLim} onChange=${e => setLimite(e.target.value)} /><//></div></div>`}`}
+        ${err && html`<p className="errtxt" role="alert">${err}</p>`}
+        <div className="flex justify-end"><button type="submit" className="btn btn-primary btn-lg"><${Ic} n="Check" size=${18} />Guardar inspección</button></div>
+      </form>
+      <section className="card min-w-0"><div className="card-head"><h2 className="h-display">Registros recientes</h2></div>
+        <div className="scroll-x"><table className="tbl"><thead><tr><th>Fecha</th><th>Estación</th><th>Lectura</th><th>Estado</th></tr></thead><tbody>
+          ${recent.map(r => { const s = sMap[r.stationId]; return html`<tr key=${r.id}><td className="tabnum">${fmt(r.date)}</td><td className="mono font-semibold">${s ? s.code : "?"}</td><td className="tabnum">${s ? fmtValor(s.type, r.valor) : r.valor}</td><td><${StatusBadge} s=${r.status} type=${s && s.type} /></td></tr>`; })}
+        </tbody></table></div></section>
+    </div></div>`;
+}
+
+/* ---------- Productos químicos ---------- */
+const TODO = html`<span className="todo">Completar</span>`;
+const ProdModal = ({ onClose, onSave, init }) => {
+  const [f, setF] = useState(init ? { ...init, reingreso: init.reingreso == null ? "" : init.reingreso } : { nombre: "", marca: "", tipo: "", ingrediente: "", concentracion: "", formulacion: "", habSenasa: true, registro: "", habVenc: "", lote: "", venc: "", vencTxt: "", stock: "", clase: "", uso: "", dosis: "", reingreso: "", plaga: PLAGAS[0], fds: "", responsable: TECHS[0] });
+  const [err, setErr] = useState("");
+  const set = k => e => setF({ ...f, [k]: e.target.value });
+  const submit = e => {
+    e.preventDefault();
+    const miss = ["nombre", "ingrediente", "dosis"].filter(k => !String(f[k]).trim());
+    if (f.habSenasa && !f.exento && !String(f.registro).trim()) miss.push("registro");
+    if (miss.length) { setErr("Complete los campos obligatorios marcados con asterisco."); return; }
+    onSave({ ...f, reingreso: f.reingreso === "" ? null : Number(f.reingreso), vencTxt: init && init.venc === f.venc ? f.vencTxt : "" });
+  };
+  return html`<${Modal} title=${init ? "Completar ficha: " + init.nombre : "Nuevo producto y ficha técnica"} onClose=${onClose} wide><form onSubmit=${submit} className="grid sm:grid-cols-2 gap-3">
+    <${Field} label="Nombre comercial" req><input className="inp" id="pr-nom" value=${f.nombre} onChange=${set("nombre")} /><//>
+    <${Field} label="Marca / fabricante"><input className="inp" id="pr-marca" value=${f.marca} onChange=${set("marca")} /><//>
+    <${Field} label="Tipo de producto"><input className="inp" id="pr-tipo" value=${f.tipo} onChange=${set("tipo")} /><//>
+    <${Field} label="Principio activo" req><input className="inp" id="pr-ing" value=${f.ingrediente} onChange=${set("ingrediente")} /><//>
+    <${Field} label="Concentración (si no está en el principio activo)"><input className="inp" id="pr-con" value=${f.concentracion} onChange=${set("concentracion")} /><//>
+    <${Field} label="Formulación"><input className="inp" id="pr-for" value=${f.formulacion} onChange=${set("formulacion")} /><//>
+    <label className="flex items-center gap-2 sm:col-span-2 font-semibold"><input type="checkbox" checked=${f.habSenasa} onChange=${e => setF({ ...f, habSenasa: e.target.checked })} />Producto con habilitación SENASA</label>
+    <label className="flex items-center gap-2 sm:col-span-2 font-semibold"><input type="checkbox" checked=${!!f.exento} onChange=${e => setF({ ...f, exento: e.target.checked, habSenasa: e.target.checked ? false : f.habSenasa })} />Exento de inscripción (nota de SENASA)</label>
+    ${f.exento && html`<${Field} label="Nota o respaldo de SENASA" className="sm:col-span-2"><input className="inp" id="pr-nota" value=${f.notaSenasa || ""} onChange=${set("notaSenasa")} /><//>`}
+    <${Field} label="N° de habilitación / registro sanitario" req=${f.habSenasa && !f.exento}><input className="inp" id="pr-reg" value=${f.registro} onChange=${set("registro")} /><//>
+    <${Field} label="Vencimiento de la habilitación"><input className="inp" id="pr-hv" type="date" value=${f.habVenc} onChange=${set("habVenc")} /><//>
+    <${Field} label="Lote comprado"><input className="inp" id="pr-lote" value=${f.lote} onChange=${set("lote")} /><//>
+    <${Field} label="Vencimiento del lote"><input className="inp" id="pr-venc" type="date" value=${f.venc} onChange=${set("venc")} /><//>
+    <${Field} label="Stock"><input className="inp" id="pr-stock" placeholder="Ejemplo: 10 L" value=${f.stock} onChange=${set("stock")} /><//>
+    <${Field} label="Clase toxicológica"><input className="inp" id="pr-clase" value=${f.clase} onChange=${set("clase")} /><//>
+    <${Field} label="Concentración de uso / dosis" req><input className="inp" id="pr-dosis" value=${f.dosis} onChange=${set("dosis")} /><//>
+    <${Field} label="Tiempo de reingreso (horas)"><input className="inp" id="pr-rei" type="number" min="0" value=${f.reingreso} onChange=${set("reingreso")} /><//>
+    <${Field} label="Plaga objetivo"><select className="inp" id="pr-plaga" value=${f.plaga} onChange=${set("plaga")}>${PLAGAS.map(p => html`<option key=${p}>${p}</option>`)}</select><//>
+    <${Field} label="Responsable"><input className="inp" id="pr-resp" value=${f.responsable} onChange=${set("responsable")} /><//>
+    <${Field} label="Actividad y lugar de uso" className="sm:col-span-2"><input className="inp" id="pr-uso" value=${f.uso} onChange=${set("uso")} /><//>
+    <${Field} label="Hoja de seguridad vigente hasta"><input className="inp" id="pr-fds" type="date" value=${f.fds} onChange=${set("fds")} /><//>
+    ${err && html`<p className="errtxt sm:col-span-2" role="alert">${err}</p>`}
+    <div className="flex gap-2 justify-end sm:col-span-2"><button type="button" className="btn btn-ghost" onClick=${onClose}>Cancelar</button><button type="submit" className="btn btn-primary">Guardar ficha</button></div>
+  </form><//>`;
+};
+
+const CertModal = ({ onClose, onAdd }) => {
+  const [f, setF] = useState({ id: "", empresa: "ServiMIP Centro S.R.L.", tipo: "", emision: TODAY, vigencia: addDays(TODAY, 30), tecnico: TECHS[2], matricula: "", habilitacion: "" });
+  const [err, setErr] = useState("");
+  const set = k => e => setF({ ...f, [k]: e.target.value });
+  const submit = e => { e.preventDefault(); if (!f.id.trim() || !f.tipo.trim() || !f.empresa.trim() || !f.emision || !f.vigencia) { setErr("Complete los campos obligatorios marcados con asterisco."); return; } if (f.vigencia < f.emision) { setErr("La vigencia no puede ser anterior a la emisión."); return; } onAdd(f); };
+  return html`<${Modal} title="Nuevo certificado de servicio" onClose=${onClose}><form onSubmit=${submit} className="grid gap-3">
+    <${Field} label="N° de certificado" req><input className="inp" id="ce-id" value=${f.id} onChange=${set("id")} /><//>
+    <${Field} label="Empresa aplicadora" req><input className="inp" id="ce-emp" value=${f.empresa} onChange=${set("empresa")} /><//>
+    <${Field} label="Tipo de servicio" req><input className="inp" id="ce-tipo" value=${f.tipo} onChange=${set("tipo")} /><//>
+    <div className="grid grid-cols-2 gap-3"><${Field} label="Emisión" req><input className="inp" id="ce-em" type="date" value=${f.emision} onChange=${set("emision")} /><//><${Field} label="Vigente hasta" req><input className="inp" id="ce-vig" type="date" value=${f.vigencia} onChange=${set("vigencia")} /><//></div>
+    <${Field} label="Responsable técnico"><select className="inp" id="ce-tec" value=${f.tecnico} onChange=${set("tecnico")}>${TECHS.map(t => html`<option key=${t}>${t}</option>`)}</select><//>
+    <${Field} label="Matrícula"><input className="inp" id="ce-mat" value=${f.matricula} onChange=${set("matricula")} /><//>
+    <${Field} label="Habilitación de la empresa"><input className="inp" id="ce-hab" value=${f.habilitacion} onChange=${set("habilitacion")} /><//>
+    ${err && html`<p className="errtxt" role="alert">${err}</p>`}
+    <div className="flex gap-2 justify-end"><button type="button" className="btn btn-ghost" onClick=${onClose}>Cancelar</button><button type="submit" className="btn btn-primary">Guardar certificado</button></div>
+  </form><//>`;
+};
+
+function Aplicaciones({ db, params, onAddApp, onAddProd, onUpdateProd, onAddCert }) {
+  const [sub, setSub] = useState(params.tab || "registro");
+  const blank = { fecha: TODAY, hora: "21:00", area: "", plaga: "", metodo: METODOS[0], productoId: "", ingrediente: "", lote: "", dosis: "", registro: "", reingreso: "", tecnico: TECHS[2] };
+  const [f, setF] = useState(blank), [err, setErr] = useState(""), [addProd, setAddProd] = useState(false), [editProd, setEditProd] = useState(null), [addCert, setAddCert] = useState(false), [q, setQ] = useState("");
+  const set = k => e => setF({ ...f, [k]: e.target.value });
+  const prod = db.products.find(p => p.id === f.productoId);
+  const ps = prod ? prodState(prod) : null;
+  const pickProd = id => {
+    const p = db.products.find(x => x.id === id);
+    if (!p) { setF({ ...f, productoId: "" }); return; }
+    setF({ ...f, productoId: id, ingrediente: ingText(p), lote: p.lote, dosis: p.dosis, registro: p.registro, reingreso: p.reingreso == null ? "" : String(p.reingreso), plaga: f.plaga || p.plaga });
+  };
+  const req = [["fecha", "Fecha"], ["area", "Área tratada"], ["plaga", "Plaga objetivo"], ["productoId", "Producto"], ["ingrediente", "Ingrediente activo"], ["lote", "Lote"], ["dosis", "Dosis"], ["registro", "N° de registro sanitario"], ["reingreso", "Tiempo de reingreso"], ["tecnico", "Responsable técnico"]];
+  const submit = e => {
+    e.preventDefault();
+    const miss = req.filter(r => !String(f[r[0]]).trim()).map(r => r[1]);
+    if (miss.length) { setErr("Faltan campos obligatorios: " + miss.join(", ") + "."); return; }
+    if (prod && prod.venc && prod.venc < f.fecha) { setErr("El producto estaba vencido en la fecha de aplicación (venció el " + fmt(prod.venc) + "). Elija otro producto o lote."); return; }
+    onAddApp({ ...f, producto: prod.nombre, reingreso: Number(f.reingreso) || 0 });
+    setF({ ...blank, tecnico: f.tecnico }); setErr("");
+  };
+  const apps = db.apps.slice().sort((a, b) => (a.fecha + a.hora) < (b.fecha + b.hora) ? 1 : -1).filter(a => !q || (a.area + a.producto + a.plaga + a.lote).toLowerCase().includes(q.toLowerCase()));
+  return html`<div>
+    <${PageHead} title="Productos químicos" sub="Registro de aplicaciones, fichas técnicas y certificados de servicio" />
+    <div className="seg mb-3" role="tablist">${[["registro", "Registro de aplicaciones"], ["productos", "Productos y fichas"], ["senasa", "Habilitaciones SENASA"], ["certificados", "Certificados de servicio"]].map(t => html`<button key=${t[0]} type="button" role="tab" aria-pressed=${sub === t[0]} onClick=${() => setSub(t[0])}>${t[1]}</button>`)}</div>
+    ${sub === "registro" && html`<div className="grid xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)] gap-3 items-start">
+      <form className="card p-4 grid gap-3" onSubmit=${submit}>
+        <h2 className="h-display text-xl">Nueva aplicación</h2>
+        <div className="grid grid-cols-2 gap-3"><${Field} label="Fecha" req><input className="inp" id="ap-fecha" type="date" max=${TODAY} value=${f.fecha} onChange=${set("fecha")} /><//><${Field} label="Hora"><input className="inp" id="ap-hora" type="time" value=${f.hora} onChange=${set("hora")} /><//></div>
+        <${Field} label="Área tratada" req><input className="inp" id="ap-area" list="ap-areas" placeholder="Zona y sector" value=${f.area} onChange=${set("area")} /><//>
+        <datalist id="ap-areas">${ZONES.map(z => html`<option key=${z.id} value=${z.name} />`)}</datalist>
+        <${Field} label="Plaga objetivo" req><select className="inp" id="ap-plaga" value=${f.plaga} onChange=${set("plaga")}><option value="">Seleccione</option>${PLAGAS.map(p => html`<option key=${p}>${p}</option>`)}</select><//>
+        <${Field} label="Método de aplicación"><select className="inp" id="ap-met" value=${f.metodo} onChange=${set("metodo")}>${METODOS.map(m => html`<option key=${m}>${m}</option>`)}</select><//>
+        <${Field} label="Producto utilizado" req><select className="inp" id="ap-prod" value=${f.productoId} onChange=${e => pickProd(e.target.value)}><option value="">Seleccione un producto</option>${db.products.map(p => html`<option key=${p.id} value=${p.id}>${p.nombre}${p.lote ? " · lote " + p.lote : " · sin lote"}</option>`)}</select><//>
+        ${ps && ps.key !== "vigente" && html`<p className=${ps.tone === "crit" ? "errtxt" : "warntxt"} role="alert"><${Ic} n="AlertTriangle" size=${15} /> ${ps.key === "vencido" ? "Producto vencido. No debe usarse en la planta." : "Producto próximo a vencer (" + ps.label.toLowerCase() + ")."}</p>`}
+        ${prod && habState(prod).key === "sinreg" && html`<p className="errtxt" role="alert"><${Ic} n="AlertTriangle" size=${15} /> Este producto no tiene registro SENASA. Verifique antes de aplicarlo.</p>`}
+        ${prod && !prod.lote && html`<p className="warntxt" role="alert"><${Ic} n="AlertTriangle" size=${15} /> No hay lote cargado (sin producto en planta). Complete el lote real utilizado.</p>`}
+        <${Field} label="Ingrediente activo" req><input className="inp" id="ap-ing" value=${f.ingrediente} onChange=${set("ingrediente")} /><//>
+        <div className="grid grid-cols-2 gap-3"><${Field} label="Lote" req><input className="inp" id="ap-lote" value=${f.lote} onChange=${set("lote")} /><//><${Field} label="Dosis" req><input className="inp" id="ap-dosis" value=${f.dosis} onChange=${set("dosis")} /><//></div>
+        <${Field} label="N° de registro sanitario" req><input className="inp" id="ap-reg" value=${f.registro} onChange=${set("registro")} /><//>
+        <div className="grid grid-cols-2 gap-3"><${Field} label="Tiempo de reingreso (h)" req><input className="inp" id="ap-rei" type="number" min="0" value=${f.reingreso} onChange=${set("reingreso")} /><//>
+        <${Field} label="Responsable técnico" req><select className="inp" id="ap-tec" value=${f.tecnico} onChange=${set("tecnico")}>${TECHS.map(t => html`<option key=${t}>${t}</option>`)}</select><//></div>
+        ${f.reingreso !== "" && f.fecha && html`<p className="muted text-sm">Reingreso permitido desde: <b className="tabnum">${(() => { const r = addHours(f.fecha, f.hora, f.reingreso); return fmt(r.date) + " " + r.time; })()}</b></p>`}
+        ${err && html`<p className="errtxt" role="alert">${err}</p>`}
+        <button type="submit" className="btn btn-primary btn-lg"><${Ic} n="Check" size=${18} />Registrar aplicación</button>
+      </form>
+      <section className="card min-w-0"><div className="card-head"><h2 className="h-display">Historial de aplicaciones</h2><input className="inp qsearch" aria-label="Buscar aplicaciones" placeholder="Buscar" value=${q} onChange=${e => setQ(e.target.value)} /></div>
+        <div className="scroll-x"><table className="tbl"><thead><tr><th>Fecha</th><th>Área</th><th>Plaga</th><th>Producto</th><th>Lote</th><th>Dosis</th><th>Reg.</th><th>Reingreso</th><th>Técnico</th></tr></thead><tbody>
+          ${apps.map(a => html`<tr key=${a.id}><td className="tabnum">${fmt(a.fecha)}<div className="muted text-xs">${a.hora}</div></td><td>${a.area}<div className="muted text-xs">${a.metodo}</div></td><td>${a.plaga}</td><td><b>${a.producto}</b><div className="muted text-xs">${a.ingrediente}</div></td><td className="mono">${a.lote}</td><td>${a.dosis}</td><td className="mono text-xs">${a.registro}</td><td className="tabnum">${a.reingreso} h<div className="muted text-xs">hasta ${fmtShort(a.reingresoFecha)} ${a.reingresoHora}</div></td><td>${a.tecnico}</td></tr>`)}
+          ${apps.length === 0 && html`<tr><td colSpan="9" className="empty">No hay aplicaciones registradas.</td></tr>`}
+        </tbody></table></div></section></div>`}
+    ${sub === "productos" && html`<div>
+      <div className="flex justify-end mb-3"><button type="button" className="btn btn-primary" onClick=${() => setAddProd(true)}><${Ic} n="Plus" size=${16} />Nuevo producto</button></div>
+      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">${db.products.map(p => { const s = prodState(p), h = habState(p); return html`<article key=${p.id} className="card p-4 grid gap-2 content-start">
+        <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="h-display text-xl">${p.nombre}</h3><div className="muted text-sm">${p.marca} · ${p.tipo}</div></div><${Badge} tone=${s.tone}>${s.label}<//></div>
+        <div className="text-sm"><b>Principio activo:</b> ${p.ingrediente}</div>
+        <dl className="dl dl-compact"><div><dt>Habilitación SENASA</dt><dd><${Badge} tone=${h.tone}>${h.label}<//></dd></div><div><dt>N° de habilitación</dt><dd className="mono">${p.registro || TODO}</dd></div>${p.exento && html`<div><dt>Respaldo</dt><dd>${p.notaSenasa}</dd></div>`}<div><dt>Lote</dt><dd className="mono">${p.lote || "—"}</dd></div><div><dt>Venc. del lote</dt><dd className="tabnum">${vencShow(p)}</dd></div><div><dt>Stock</dt><dd>${p.stock || TODO}</dd></div></dl>
+        <details className="ficha"><summary>Ficha técnica</summary><dl className="dl dl-compact"><div><dt>Actividad y lugar de uso</dt><dd>${p.uso || TODO}</dd></div><div><dt>Concentración de uso</dt><dd>${p.dosis || TODO}</dd></div><div><dt>Plaga objetivo</dt><dd>${p.plaga}</dd></div><div><dt>Clase toxicológica</dt><dd>${p.clase || TODO}</dd></div><div><dt>Reingreso</dt><dd>${p.reingreso == null ? TODO : p.reingreso + " h"}</dd></div><div><dt>Hoja de seguridad</dt><dd className="tabnum">${p.fds ? fmt(p.fds) : TODO}</dd></div><div><dt>Responsable</dt><dd>${p.responsable || TODO}</dd></div></dl></details>
+        <button type="button" className="btn btn-ghost" onClick=${() => setEditProd(p)}><${Ic} n="Pencil" size=${15} />Completar o editar ficha</button>
+      </article>`; })}</div></div>`}
+    ${sub === "senasa" && html`<div>
+      <section className="card"><div className="card-head"><h2 className="h-display">Habilitaciones SENASA de productos</h2></div><div className="scroll-x"><table className="tbl"><thead><tr><th>Producto</th><th>Fabricante</th><th>Principio activo</th><th>N° habilitación</th><th>Vencimiento</th><th>Estado</th><th></th></tr></thead><tbody>
+        ${db.products.slice().sort((a, b) => habState(a).days - habState(b).days).map(p => { const h = habState(p); return html`<tr key=${p.id}><td><b>${p.nombre}</b><div className="muted text-xs">${p.tipo}</div></td><td>${p.marca}</td><td>${p.ingrediente}</td><td className="mono">${p.registro || TODO}${p.exento && html`<div className="muted text-xs">${p.notaSenasa}</div>`}</td><td className="tabnum">${p.habVenc ? fmt(p.habVenc) : "—"}</td><td><${Badge} tone=${h.tone}>${h.label}<//></td><td><button type="button" className="btn btn-ghost" onClick=${() => setEditProd(p)}>Editar</button></td></tr>`; })}
+      </tbody></table></div></section>
+      <p className="muted text-sm mt-2">Fuente: planilla MIP de la planta. Verifique cada número de habilitación en el sitio oficial de SENASA antes de una auditoría.</p></div>`}
+    ${sub === "certificados" && html`<div>
+      <div className="flex justify-end mb-3"><button type="button" className="btn btn-primary" onClick=${() => setAddCert(true)}><${Ic} n="Plus" size=${16} />Nuevo certificado</button></div>
+      <section className="card"><div className="scroll-x"><table className="tbl"><thead><tr><th>N°</th><th>Servicio</th><th>Empresa</th><th>Emisión</th><th>Vigencia</th><th>Responsable técnico</th><th>Estado</th></tr></thead><tbody>
+        ${db.certs.slice().sort((a, b) => a.emision < b.emision ? 1 : -1).map(c => { const s = certState(c); return html`<tr key=${c.id}><td className="mono font-semibold">${c.id}</td><td>${c.tipo}</td><td>${c.empresa}<div className="muted text-xs">${c.habilitacion}</div></td><td className="tabnum">${fmt(c.emision)}</td><td className="tabnum">${fmt(c.vigencia)}</td><td>${c.tecnico}<div className="muted text-xs">${c.matricula}</div></td><td><${Badge} tone=${s.tone}>${s.label}<//></td></tr>`; })}
+      </tbody></table></div></section></div>`}
+    ${addProd && html`<${ProdModal} onClose=${() => setAddProd(false)} onSave=${d => { onAddProd(d); setAddProd(false); }} />`}
+    ${editProd && html`<${ProdModal} key=${editProd.id} init=${editProd} onClose=${() => setEditProd(null)} onSave=${d => { onUpdateProd(d); setEditProd(null); }} />`}
+    ${addCert && html`<${CertModal} onClose=${() => setAddCert(false)} onAdd=${d => { onAddCert(d); setAddCert(false); }} />`}
+  </div>`;
+}
+
+/* ---------- Acciones correctivas ---------- */
+function NCModal({ nc, db, onClose, onSave }) {
+  const [f, setF] = useState({ estado: nc.estado, responsable: nc.responsable, limite: nc.limite, causa: nc.causa, accion: nc.accion, comentario: nc.comentario });
+  const [err, setErr] = useState("");
+  const set = k => e => setF({ ...f, [k]: e.target.value });
+  const st = db.stations.find(s => s.id === nc.estacionId);
+  const submit = e => {
+    e.preventDefault();
+    if (f.estado === "Cerrada" && (!f.accion.trim() || !f.comentario.trim())) { setErr("Para cerrar la acción describa la acción realizada y el comentario de verificación."); return; }
+    if (f.estado === "En proceso" && !f.accion.trim()) { setErr("Describa la acción correctiva que se está ejecutando."); return; }
+    onSave(nc.id, f);
+  };
+  return html`<${Modal} title=${nc.id} onClose=${onClose} wide><form onSubmit=${submit} className="grid gap-3">
+    <div><h3 className="font-semibold text-lg">${nc.titulo}</h3><p className="muted">${nc.descripcion}</p>
+      <div className="flex flex-wrap gap-2 mt-2"><${Badge} tone=${SEV[nc.severidad].tone}>${SEV[nc.severidad].label}<//>${st && html`<${Badge} tone="mute">${st.code}<//>`}<span className="muted text-sm self-center">Apertura ${fmt(nc.apertura)}${nc.inspeccion ? " · inspección " + nc.inspeccion : ""}</span></div></div>
+    <${Field} group label="Estado" req><div className="seg seg-wrap">${ESTADOS.map(s => html`<button key=${s} type="button" className=${"st-" + ESTADO_TONE[s]} aria-pressed=${f.estado === s} onClick=${() => setF({ ...f, estado: s })}>${s}</button>`)}</div><//>
+    <div className="grid sm:grid-cols-2 gap-3"><${Field} label="Responsable" req><select className="inp" id="nc-resp" value=${f.responsable} onChange=${set("responsable")}>${RESPONSABLES.concat(RESPONSABLES.includes(f.responsable) ? [] : [f.responsable]).map(r => html`<option key=${r}>${r}</option>`)}</select><//>
+    <${Field} label="Fecha límite" req><input className="inp" id="nc-lim" type="date" value=${f.limite} onChange=${set("limite")} /><//></div>
+    <${Field} label="Causa raíz"><textarea className="inp" id="nc-causa" rows="2" value=${f.causa} onChange=${set("causa")} /><//>
+    <${Field} label="Acción correctiva" req=${f.estado !== "Abierta"}><textarea className="inp" id="nc-acc" rows="3" value=${f.accion} onChange=${set("accion")} /><//>
+    <${Field} label="Verificación y cierre" req=${f.estado === "Cerrada"}><textarea className="inp" id="nc-com" rows="2" placeholder="Evidencia de que la acción fue eficaz" value=${f.comentario} onChange=${set("comentario")} /><//>
+    <div><h3 className="sub-h">Historial</h3><ul className="timeline">${nc.historial.slice().reverse().map((h, i) => html`<li key=${i}><span className="tabnum muted">${fmt(h.f)}</span> ${h.t}</li>`)}</ul></div>
+    ${err && html`<p className="errtxt" role="alert">${err}</p>`}
+    <div className="flex gap-2 justify-end"><button type="button" className="btn btn-ghost" onClick=${onClose}>Cancelar</button><button type="submit" className="btn btn-primary">Guardar cambios</button></div>
+  </form><//>`;
+}
+function NewNCModal({ db, onClose, onCreate }) {
+  const [f, setF] = useState({ titulo: "", descripcion: "", estacionId: "", severidad: "mayor", responsable: RESPONSABLES[0], limite: addDays(TODAY, 7) });
+  const [err, setErr] = useState("");
+  const set = k => e => setF({ ...f, [k]: e.target.value });
+  const submit = e => { e.preventDefault(); if (!f.titulo.trim() || !f.descripcion.trim()) { setErr("Complete el título y la descripción."); return; } if (f.limite < TODAY) { setErr("La fecha límite no puede ser anterior a hoy."); return; } onCreate(f); };
+  return html`<${Modal} title="Nueva no conformidad" onClose=${onClose}><form onSubmit=${submit} className="grid gap-3">
+    <${Field} label="Título" req><input className="inp" id="nn-tit" value=${f.titulo} onChange=${set("titulo")} /><//>
+    <${Field} label="Descripción del hallazgo" req><textarea className="inp" id="nn-desc" rows="3" value=${f.descripcion} onChange=${set("descripcion")} /><//>
+    <${Field} label="Estación vinculada"><select className="inp" id="nn-est" value=${f.estacionId} onChange=${set("estacionId")}><option value="">Sin estación (auditoría u otro origen)</option>${db.stations.filter(s => s.activa !== false).map(s => html`<option key=${s.id} value=${s.id}>${s.code} · ${s.desc}</option>`)}</select><//>
+    <div className="grid sm:grid-cols-2 gap-3"><${Field} label="Severidad" req><select className="inp" id="nn-sev" value=${f.severidad} onChange=${set("severidad")}>${Object.keys(SEV).map(k => html`<option key=${k} value=${k}>${SEV[k].label}</option>`)}</select><//>
+    <${Field} label="Fecha límite" req><input className="inp" id="nn-lim" type="date" min=${TODAY} value=${f.limite} onChange=${set("limite")} /><//></div>
+    <${Field} label="Responsable" req><select className="inp" id="nn-resp" value=${f.responsable} onChange=${set("responsable")}>${RESPONSABLES.map(r => html`<option key=${r}>${r}</option>`)}</select><//>
+    ${err && html`<p className="errtxt" role="alert">${err}</p>`}
+    <div className="flex gap-2 justify-end"><button type="button" className="btn btn-ghost" onClick=${onClose}>Cancelar</button><button type="submit" className="btn btn-primary">Crear no conformidad</button></div>
+  </form><//>`;
+}
+function Acciones({ db, params, onUpdate, onCreate }) {
+  const [flt, setFlt] = useState("activas"), [sev, setSev] = useState("todas"), [openId, setOpenId] = useState(params.nc || null), [adding, setAdding] = useState(false);
+  const stMap = Object.fromEntries(db.stations.map(s => [s.id, s]));
+  const cnt = { Abierta: 0, "En proceso": 0, Cerrada: 0, venc: 0 };
+  db.ncs.forEach(n => { cnt[n.estado]++; if (ncOverdue(n)) cnt.venc++; });
+  const list = db.ncs.filter(n => (flt === "todas" || (flt === "activas" && isOpenNC(n)) || n.estado === flt || (flt === "vencidas" && ncOverdue(n))) && (sev === "todas" || n.severidad === sev))
+    .sort((a, b) => (isOpenNC(a) === isOpenNC(b)) ? (a.limite < b.limite ? -1 : 1) : isOpenNC(a) ? -1 : 1);
+  const open = db.ncs.find(n => n.id === openId);
+  return html`<div>
+    <${PageHead} title="Acciones correctivas" sub="No conformidades generadas por el monitoreo o cargadas manualmente">
+      <button type="button" className="btn btn-primary" onClick=${() => setAdding(true)}><${Ic} n="Plus" size=${16} />Nueva no conformidad</button><//>
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+      <div className="card p-3"><span className="klabel">Abiertas</span><div className="kpi-num t-crit">${cnt.Abierta}</div></div>
+      <div className="card p-3"><span className="klabel">En proceso</span><div className="kpi-num t-warn">${cnt["En proceso"]}</div></div>
+      <div className="card p-3"><span className="klabel">Cerradas</span><div className="kpi-num t-ok">${cnt.Cerrada}</div></div>
+      <div className="card p-3"><span className="klabel">Vencidas</span><div className=${"kpi-num " + (cnt.venc ? "t-crit" : "")}>${cnt.venc}</div></div>
+    </div>
+    <div className="flex flex-wrap items-center gap-2 mb-3"><div className="seg seg-wrap" role="group" aria-label="Filtrar por estado">${[["activas", "Activas"], ["Abierta", "Abiertas"], ["En proceso", "En proceso"], ["vencidas", "Vencidas"], ["Cerrada", "Cerradas"], ["todas", "Todas"]].map(t => html`<button key=${t[0]} type="button" aria-pressed=${flt === t[0]} onClick=${() => setFlt(t[0])}>${t[1]}</button>`)}</div>
+      <select className="inp sevsel" aria-label="Filtrar por severidad" value=${sev} onChange=${e => setSev(e.target.value)}><option value="todas">Todas las severidades</option>${Object.keys(SEV).map(k => html`<option key=${k} value=${k}>${SEV[k].label}</option>`)}</select></div>
+    <div className="grid gap-3">${list.map(n => { const over = ncOverdue(n), s = stMap[n.estacionId]; return html`<article key=${n.id} className="card p-4 nc-card">
+      <div className="flex flex-wrap items-center gap-2"><span className="mono font-semibold">${n.id}</span><${Badge} tone=${SEV[n.severidad].tone}>${SEV[n.severidad].label}<//><${Badge} tone=${ESTADO_TONE[n.estado]}>${n.estado}<//>${over && html`<${Badge} tone="crit">Vencida<//>`}</div>
+      <h3 className="font-semibold text-base mt-1">${n.titulo}</h3>
+      <p className="muted text-sm">${n.descripcion}</p>
+      <div className="nc-meta"><span><${Ic} n="User" size=${14} /> ${n.responsable}</span><span><${Ic} n="Calendar" size=${14} /> Límite ${fmt(n.limite)}</span>${s && html`<span><${Ic} n="MapPin" size=${14} /> ${s.code} · ${ZMAP[s.zone].name}</span>`}${n.estado === "Cerrada" && html`<span><${Ic} n="CheckCircle2" size=${14} /> Cerrada el ${fmt(n.cierre)}</span>`}</div>
+      <div className="flex flex-wrap gap-2 mt-3">
+        ${n.estado === "Abierta" && html`<button type="button" className="btn btn-ghost" onClick=${() => onUpdate(n.id, { estado: "En proceso", responsable: n.responsable, limite: n.limite, causa: n.causa, accion: n.accion, comentario: n.comentario }, true)}>Iniciar trabajo</button>`}
+        <button type="button" className="btn btn-primary" onClick=${() => setOpenId(n.id)}>${n.estado === "Cerrada" ? "Ver detalle" : "Gestionar"}</button></div>
+    </article>`; })}
+      ${list.length === 0 && html`<p className="empty card p-6">No hay acciones correctivas con estos filtros.</p>`}</div>
+    ${open && html`<${NCModal} key=${open.id + open.estado} nc=${open} db=${db} onClose=${() => setOpenId(null)} onSave=${(id, f) => { onUpdate(id, f); setOpenId(null); }} />`}
+    ${adding && html`<${NewNCModal} db=${db} onClose=${() => setAdding(false)} onCreate=${f => { onCreate(f); setAdding(false); }} />`}
+  </div>`;
+}
+
+/* ---------- Reportes ---------- */
+function Reportes({ db, last, kpi, say }) {
+  const [days, setDays] = useState(90), [zone, setZone] = useState("todas"), [ds, setDs] = useState("monitoreo"), [csvText, setCsvText] = useState("");
+  const start = addDays(TODAY, -days);
+  const sMap = Object.fromEntries(db.stations.map(s => [s.id, s]));
+  const inZone = s => zone === "todas" || (s && s.zone === zone);
+  const insp = db.inspections.filter(r => r.date >= start && inZone(sMap[r.stationId])).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  const apps = db.apps.filter(a => a.fecha >= start && (zone === "todas" || a.area.toLowerCase().includes(ZMAP[zone].name.toLowerCase().split(" ")[0]))).sort((a, b) => a.fecha < b.fecha ? 1 : -1);
+  const ncs = db.ncs.filter(n => n.apertura >= start && inZone(sMap[n.estacionId] || (zone === "todas" ? {} : null))).sort((a, b) => a.apertura < b.apertura ? 1 : -1);
+  const weeks = Math.ceil(days / 7);
+  const wk = useMemo(() => weeklySeries(db, weeks, zone), [db.inspections, db.stations, weeks, zone]);
+  const hall = insp.filter(r => isActivity(r.status) || r.status === "danada").length;
+  const cols = {
+    monitoreo: [{ h: "Fecha", f: r => fmt(r.date) }, { h: "Estación", f: r => sMap[r.stationId] ? sMap[r.stationId].code : "" }, { h: "Zona", f: r => sMap[r.stationId] ? ZMAP[sMap[r.stationId].zone].name : "" }, { h: "Tipo", f: r => sMap[r.stationId] ? TYPES[sMap[r.stationId].type].label : "" }, { h: "Lectura", f: r => sMap[r.stationId] ? fmtValor(sMap[r.stationId].type, r.valor) : r.valor }, { h: "Estado", f: r => STATUS[r.status].label }, { h: "Actividad", f: r => NIVELES[r.nivel] }, { h: "Técnico", f: r => r.tech }, { h: "Observaciones", f: r => r.obs }],
+    aplicaciones: [{ h: "Fecha", f: a => fmt(a.fecha) }, { h: "Hora", f: a => a.hora }, { h: "Área", f: a => a.area }, { h: "Plaga", f: a => a.plaga }, { h: "Producto", f: a => a.producto }, { h: "Ingrediente activo", f: a => a.ingrediente }, { h: "Lote", f: a => a.lote }, { h: "Dosis", f: a => a.dosis }, { h: "N° habilitación SENASA", f: a => a.registro }, { h: "Reingreso (h)", f: a => a.reingreso }, { h: "Responsable técnico", f: a => a.tecnico }],
+    nc: [{ h: "N°", f: n => n.id }, { h: "Título", f: n => n.titulo }, { h: "Severidad", f: n => SEV[n.severidad].label }, { h: "Estado", f: n => n.estado }, { h: "Responsable", f: n => n.responsable }, { h: "Apertura", f: n => fmt(n.apertura) }, { h: "Fecha límite", f: n => fmt(n.limite) }, { h: "Cierre", f: n => fmt(n.cierre) }, { h: "Acción correctiva", f: n => n.accion }]
+  };
+  cols.senasa = [{ h: "Producto", f: p => p.nombre }, { h: "Fabricante", f: p => p.marca }, { h: "Tipo", f: p => p.tipo }, { h: "Principio activo", f: p => p.ingrediente }, { h: "Habilitación SENASA", f: p => habState(p).label }, { h: "N° habilitación", f: p => p.registro }, { h: "Venc. habilitación", f: p => p.habVenc ? fmt(p.habVenc) : "" }, { h: "Lote", f: p => p.lote }, { h: "Venc. lote", f: p => p.vencTxt || (p.venc ? fmt(p.venc) : "") }, { h: "Concentración de uso", f: p => p.dosis }, { h: "Actividad y lugar de uso", f: p => p.uso }, { h: "Responsable", f: p => p.responsable }];
+  const rowsFor = { monitoreo: insp, aplicaciones: apps, nc: ncs, senasa: db.products };
+  const copyCSV = async () => {
+    const t = toCSV(rowsFor[ds], cols[ds]);
+    try { await navigator.clipboard.writeText(t); setCsvText(""); say("CSV copiado al portapapeles (" + rowsFor[ds].length + " filas)"); }
+    catch (e) { setCsvText(t); say("Seleccione y copie el texto CSV que se muestra abajo", "warn"); }
+  };
+  const Tbl = ({ c, rows, empty }) => html`<div className="scroll-x"><table className="tbl tbl-doc"><thead><tr>${c.map(x => html`<th key=${x.h}>${x.h}</th>`)}</tr></thead><tbody>${rows.length ? rows.map((r, i) => html`<tr key=${i}>${c.map(x => html`<td key=${x.h}>${x.f(r)}</td>`)}</tr>`) : html`<tr><td colSpan=${c.length} className="empty">${empty}</td></tr>`}</tbody></table></div>`;
+  const certs = db.certs.slice().sort((a, b) => a.emision < b.emision ? 1 : -1);
+  return html`<div>
+    <${PageHead} title="Reportes de auditoría" sub="Historial de monitoreo, tendencias, aplicaciones y certificados" />
+    <div className="card p-3 mb-3 no-print grid gap-3 lg:grid-cols-[auto_auto_1fr] items-end">
+      <${Field} label="Período"><select className="inp" id="rp-dias" value=${days} onChange=${e => setDays(Number(e.target.value))}><option value="30">Últimos 30 días</option><option value="60">Últimos 60 días</option><option value="90">Últimos 90 días</option></select><//>
+      <${Field} label="Zona"><select className="inp" id="rp-zona" value=${zone} onChange=${e => setZone(e.target.value)}><option value="todas">Todas las zonas</option>${ZONES.map(z => html`<option key=${z.id} value=${z.id}>${z.name}</option>`)}</select><//>
+      <div className="flex flex-wrap gap-2 items-end lg:justify-end"><${Field} label="Exportar datos" className="grow max-w-xs"><select className="inp" id="rp-ds" value=${ds} onChange=${e => { setDs(e.target.value); setCsvText(""); }}><option value="monitoreo">Historial de monitoreo</option><option value="aplicaciones">Productos químicos</option><option value="nc">No conformidades</option><option value="senasa">Productos y habilitaciones SENASA</option></select><//>
+        <button type="button" className="btn btn-primary" onClick=${copyCSV}><${Ic} n="Copy" size=${16} />Copiar CSV</button></div>
+      ${csvText && html`<div className="lg:col-span-3"><textarea className="inp mono text-xs" rows="6" readOnly aria-label="Texto CSV" value=${csvText} onFocus=${e => e.target.select()} /></div>`}
+      <p className="muted text-sm lg:col-span-3">La vista está preparada para imprimir o guardar como PDF con la función de impresión del navegador (Ctrl/Cmd + P).</p>
+    </div>
+    <article className="doc">
+      <header className="doc-head"><div><div className="muted text-sm uppercase tracking-wide">Programa de Manejo Integrado de Plagas</div><h2 className="h-display">Informe de auditoría MIP</h2></div>
+        <dl className="dl dl-compact doc-meta"><div><dt>Planta</dt><dd>Planta Industrial N.º 1</dd></div><div><dt>Período</dt><dd>${fmt(start)} al ${fmt(TODAY)}</dd></div><div><dt>Zona</dt><dd>${zone === "todas" ? "Todas" : ZMAP[zone].name}</dd></div><div><dt>Emitido</dt><dd>${fmt(TODAY)}</dd></div></dl></header>
+      <section><h3 className="doc-h">1. Resumen del programa</h3>
+        <div className="doc-kpis"><div><b>${db.stations.filter(s => s.activa !== false && inZone(s)).length}</b><span>Estaciones activas</span></div><div><b>${insp.length}</b><span>Inspecciones</span></div><div><b>${hall}</b><span>Hallazgos</span></div><div><b>${kpi.cumpl}%</b><span>Cumplimiento actual</span></div><div><b>${ncs.filter(n => n.estado === "Cerrada").length}/${ncs.length}</b><span>NC cerradas</span></div><div><b>${apps.length}</b><span>Aplicaciones</span></div></div></section>
+      <section><h3 className="doc-h">2. Tendencias de plagas</h3>
+        <div className="grid md:grid-cols-3 gap-4"><div><h4 className="sub-h">Estaciones con actividad</h4><${StackBars} data=${wk} title="Estaciones con actividad por semana" /></div>
+          <div><h4 className="sub-h">Consumo promedio en cebaderas (%)</h4><${LineChart} data=${wk.map(w => ({ label: w.label, v: w.consumo }))} unit=" %" title="Consumo promedio semanal" /></div>
+          <div><h4 className="sub-h">Capturas en trampas de insectos</h4><${LineChart} data=${wk.map(w => ({ label: w.label, v: w.capt }))} color="var(--c2s)" title="Capturas semanales" /></div></div></section>
+      <section><h3 className="doc-h">3. Historial de monitoreo (${insp.length} registros)</h3><${Tbl} c=${cols.monitoreo.slice(0, 8)} rows=${insp.slice(0, 150)} empty="Sin registros en el período." />${insp.length > 150 && html`<p className="muted text-sm">Se muestran los 150 registros más recientes. La exportación CSV incluye todos.</p>`}</section>
+      <section><h3 className="doc-h">4. Productos químicos (${apps.length})</h3><${Tbl} c=${cols.aplicaciones} rows=${apps} empty="Sin aplicaciones en el período." /></section>
+      <section><h3 className="doc-h">5. No conformidades y acciones correctivas (${ncs.length})</h3><${Tbl} c=${cols.nc} rows=${ncs} empty="Sin no conformidades en el período." /></section>
+      <section><h3 className="doc-h">6. Certificados de servicio</h3><${Tbl} c=${[{ h: "N°", f: c => c.id }, { h: "Servicio", f: c => c.tipo }, { h: "Empresa", f: c => c.empresa }, { h: "Emisión", f: c => fmt(c.emision) }, { h: "Vigencia", f: c => fmt(c.vigencia) }, { h: "Estado", f: c => certState(c).label }, { h: "Responsable técnico", f: c => c.tecnico + " (" + c.matricula + ")" }]} rows=${certs} empty="Sin certificados." /></section>
+      <section><h3 className="doc-h">7. Productos y habilitaciones SENASA</h3><${Tbl} c=${cols.senasa.slice(0, 10)} rows=${db.products} empty="Sin productos." /></section>
+      <footer className="doc-sign"><div><span></span>Responsable técnico MIP</div><div><span></span>Responsable de Calidad</div></footer>
+    </article>
+  </div>`;
+}
+
+/* ---------- Aplicación ---------- */
+function App() {
+  const [db, setDb] = useState(() => loadDb() || buildSeed());
+  const [nav, setNav] = useState(() => ({ tab: tabFromHash(), params: {} }));
+  const [toast, setToast] = useState(null), [confirmReset, setConfirmReset] = useState(false);
+  useEffect(() => { saveDb(db); }, [db]);
+  useEffect(() => { const f = () => setNav(n => n.tab === tabFromHash() ? n : { tab: tabFromHash(), params: {} }); window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f); }, []);
+  useEffect(() => { window.scrollTo(0, 0); }, [nav]);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 4200); return () => clearTimeout(t); }, [toast]);
+  useEffect(() => { if (!confirmReset) return; const t = setTimeout(() => setConfirmReset(false), 4000); return () => clearTimeout(t); }, [confirmReset]);
+
+  const go = (tab, params = {}) => { setNav({ tab, params }); try { location.hash = tab; } catch (e) { } };
+  const say = (msg, tone = "ok") => setToast({ msg, tone, k: Date.now() });
+  const last = useMemo(() => latestMap(db.inspections), [db.inspections]);
+  const alerts = useMemo(() => computeAlerts(db, last), [db, last]);
+  const kpi = useMemo(() => computeKPIs(db, last, alerts), [db, last, alerts]);
+
+  const makeNC = (d, o) => ({
+    id: nextId("NC-", d.ncs, "id", 4), estacionId: o.estacionId || null, titulo: o.titulo, descripcion: o.descripcion, severidad: o.severidad,
+    responsable: o.responsable, apertura: o.apertura || TODAY, limite: o.limite, estado: "Abierta", causa: "", accion: "", cierre: "", comentario: "", inspeccion: o.inspeccion || "",
+    historial: [{ f: o.apertura || TODAY, t: o.inspeccion ? "NC generada automáticamente desde la inspección " + o.inspeccion : "NC creada manualmente" }]
+  });
+  const saveInspection = (rec, ncOpt) => {
+    const id = nextId("INS-", db.inspections, "id", 4);
+    const next = { ...db, inspections: [...db.inspections, { ...rec, id }] };
+    let ncId = null;
+    if (ncOpt) {
+      const s = db.stations.find(x => x.id === rec.stationId);
+      const nc = makeNC(db, {
+        estacionId: s.id, titulo: s.code + (rec.status === "danada" ? ": estación dañada o faltante" : ": actividad alta detectada"),
+        descripcion: rec.obs || (rec.status === "danada" ? "Estación dañada o faltante detectada en la inspección." : "Lectura de " + fmtValor(s.type, rec.valor) + " con nivel de actividad alto."),
+        severidad: rec.status === "danada" ? "mayor" : "critica", responsable: ncOpt.responsable, limite: ncOpt.limite, apertura: rec.date, inspeccion: id
+      });
+      next.ncs = [...db.ncs, nc]; ncId = nc.id;
+    }
+    setDb(next);
+    say(ncId ? "Inspección " + id + " guardada. Se generó la no conformidad " + ncId + "." : "Inspección " + id + " guardada.", ncId ? "warn" : "ok");
+    return id;
+  };
+  const addStation = d => {
+    const t = TYPES[d.type];
+    const nn = db.stations.filter(s => s.type === d.type).reduce((m, s) => Math.max(m, parseInt(s.code.split("-")[1]) || 0), 0) + 1;
+    const pos = placeIn(d.zone, db.stations.filter(s => s.zone === d.zone).length);
+    const s = { id: nextId("S", db.stations, "id", 2), code: t.short + "-" + pad(nn), type: d.type, zone: d.zone, x: Math.round(pos[0]), y: Math.round(pos[1]), desc: d.desc, plaga: d.plaga, umbral: d.umbral, activa: true };
+    setDb({ ...db, stations: [...db.stations, s] }); say("Estación " + s.code + " agregada. Aparece como pendiente de inspección."); return s.id;
+  };
+  const addApp = a => {
+    const r = addHours(a.fecha, a.hora, a.reingreso);
+    const rec = { ...a, id: nextId("AP-", db.apps, "id", 4), reingresoFecha: r.date, reingresoHora: r.time };
+    setDb({ ...db, apps: [...db.apps, rec] }); say("Aplicación " + rec.id + " registrada. Reingreso desde " + fmt(r.date) + " " + r.time + ".");
+  };
+  const addProd = p => { setDb({ ...db, products: [...db.products, { ...p, id: nextId("P", db.products, "id", 1) }] }); say("Producto agregado al catálogo."); };
+  const updateProd = p => { setDb({ ...db, products: db.products.map(x => x.id === p.id ? p : x) }); say("Ficha de " + p.nombre + " actualizada."); };
+  const addCert = c => { setDb({ ...db, certs: [...db.certs, c] }); say("Certificado " + c.id + " guardado."); };
+  const updateNC = (id, f, quick) => {
+    const n = db.ncs.find(x => x.id === id);
+    const hist = n.historial.slice();
+    if (f.estado !== n.estado) hist.push({ f: TODAY, t: "Estado: " + n.estado + " → " + f.estado });
+    if (f.responsable !== n.responsable) hist.push({ f: TODAY, t: "Responsable: " + f.responsable });
+    if (f.limite !== n.limite) hist.push({ f: TODAY, t: "Nueva fecha límite: " + fmt(f.limite) });
+    const upd = { ...n, ...f, historial: hist, cierre: f.estado === "Cerrada" ? (n.cierre || TODAY) : "" };
+    setDb({ ...db, ncs: db.ncs.map(x => x.id === id ? upd : x) });
+    say(id + (f.estado === "Cerrada" ? " cerrada." : quick ? " en proceso." : " actualizada."));
+  };
+  const createNC = f => { const nc = makeNC(db, { ...f }); setDb({ ...db, ncs: [...db.ncs, nc] }); say("No conformidad " + nc.id + " creada."); };
+  const reset = () => { if (!confirmReset) { setConfirmReset(true); return; } setDb(buildSeed()); setConfirmReset(false); say("Datos de ejemplo restablecidos."); };
+
+  const badge = { acciones: db.ncs.filter(isOpenNC).length, inspecciones: kpi.overdue };
+  const NavBtn = ({ n, bottom }) => html`<button type="button" className=${(bottom ? "bnav-btn " : "nav-btn ") + (nav.tab === n.id ? "on" : "")} aria-current=${nav.tab === n.id ? "page" : undefined} onClick=${() => go(n.id)}>
+    <span className="relative"><${Ic} n=${n.icon} size=${bottom ? 22 : 19} />${badge[n.id] > 0 && html`<i className="nbadge">${badge[n.id]}</i>`}</span><span>${bottom ? n.label : n.long}</span></button>`;
+  const key = nav.tab + JSON.stringify(nav.params);
+  return html`<div className="shell">
+    <div className="wm no-print" aria-hidden="true" style=${{ backgroundImage: "url(" + LOGO + ")" }} />
+    <aside className="side no-print"><div className="brand"><img className="logo-img" src=${LOGO} alt="OVO-MIP" /><div><b className="h-display text-xl block leading-none">OVO-MIP</b><span className="text-xs side-sub">Inocuidad alimentaria</span></div></div>
+      <nav className="grid gap-1" aria-label="Módulos">${NAV.map(n => html`<${NavBtn} key=${n.id} n=${n} />`)}</nav>
+      <div className="side-foot"><p>Datos de ejemplo ficticios, guardados en este navegador.</p><button type="button" className="btn btn-ghost btn-sm" onClick=${reset}><${Ic} n="RefreshCw" size=${14} />${confirmReset ? "Confirmar restablecer" : "Restablecer ejemplo"}</button></div></aside>
+    <div className="content">
+      <header className="mtop gutter no-print"><img className="logo-img" src=${LOGO} alt="OVO-MIP" /><b className="h-display text-xl">OVO-MIP</b><span className="grow" /><button type="button" className="btn btn-ghost btn-sm" onClick=${reset}><${Ic} n="RefreshCw" size=${14} />${confirmReset ? "Confirmar" : "Ejemplo"}</button></header>
+      <main className="gutter page">
+        ${nav.tab === "dashboard" && html`<${Dashboard} key=${key} db=${db} last=${last} alerts=${alerts} kpi=${kpi} go=${go} />`}
+        ${nav.tab === "estaciones" && html`<${Estaciones} key=${key} db=${db} last=${last} go=${go} params=${nav.params} onAddStation=${addStation} />`}
+        ${nav.tab === "inspecciones" && html`<${Inspecciones} key=${key} db=${db} last=${last} params=${nav.params} onSave=${saveInspection} go=${go} />`}
+        ${nav.tab === "aplicaciones" && html`<${Aplicaciones} key=${key} db=${db} params=${nav.params} onAddApp=${addApp} onAddProd=${addProd} onUpdateProd=${updateProd} onAddCert=${addCert} />`}
+        ${nav.tab === "acciones" && html`<${Acciones} key=${key} db=${db} params=${nav.params} onUpdate=${updateNC} onCreate=${createNC} />`}
+        ${nav.tab === "reportes" && html`<${Reportes} key=${key} db=${db} last=${last} kpi=${kpi} say=${say} />`}
+      </main>
+    </div>
+    <nav className="bnav no-print" aria-label="Módulos"><div className="gutter bnav-in">${NAV.map(n => html`<${NavBtn} key=${n.id} n=${n} bottom />`)}</div></nav>
+    ${toast && html`<div className=${"toast " + toast.tone} role="status" key=${toast.k}><${Ic} n=${toast.tone === "warn" ? "AlertTriangle" : "CheckCircle2"} size=${18} /><span>${toast.msg}</span></div>`}
+  </div>`;
+}
+
+try {
+  if (!window.React || !window.ReactDOM || !window.htm) throw new Error("No se pudieron cargar las librerías.");
+  ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
+} catch (e) {
+  document.getElementById("root").innerHTML = '<div class="boot">No se pudo iniciar la aplicación. ' + String(e && e.message || e) + "</div>";
+}
+
+</script>
+<script>
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("./service-worker.js").catch(function () {}); });
+}
+</script>
+</body>
+</html>
